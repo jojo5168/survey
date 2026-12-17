@@ -1,0 +1,3860 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOJO的騎妙冒險運動誌｜轉個彎就到</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統變數與基礎重置 (Design Tokens & Reset)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0D0F14;
+      --bg-card: #151923;
+      --bg-card-hover: #1C2230;
+      --bg-glass: rgba(13, 15, 20, 0.78);
+      --text-primary: #FFFFFF;
+      --text-secondary: #B8C0D2;
+      --text-muted: #7F8A9E;
+      --accent-pink: #FF2A85;
+      --accent-pink-hover: #FF4D99;
+      --accent-pink-glow: rgba(255, 42, 133, 0.45);
+      --sunset-orange: #FF6B35;
+      --sunset-purple: #3A1C71;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-bright: rgba(255, 255, 255, 0.28);
+      --success-green: #10B981;
+      --warning-amber: #F59E0B;
+      --container-max: 1200px;
+      --nav-height: 70px;
+      --transition-fast: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --transition-smooth: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 通用容器 */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 2rem;
+      }
+    }
+
+    /* ==========================================================================
+       2. 頂部極簡導覽列與背景音樂控制 (Navbar & BGM Control)
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background var(--transition-fast);
+    }
+
+    .site-header.scrolled {
+      background: rgba(13, 15, 20, 0.94);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--nav-height);
+      gap: 0.75rem;
+    }
+
+    /* 左上角極簡品牌與標語 */
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-pink);
+      box-shadow: 0 0 10px var(--accent-pink);
+      display: inline-block;
+    }
+
+    .brand-slogan {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      font-weight: 500;
+    }
+
+    @media (min-width: 768px) {
+      .brand-title {
+        font-size: 1.15rem;
+      }
+      .brand-slogan {
+        font-size: 0.75rem;
+      }
+    }
+
+    /* 導覽連結群組 */
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 1024px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0.4rem 0.2rem;
+      position: relative;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-pink);
+      transition: width var(--transition-fast);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* 右側動作區：音樂開關 + 手機選單按鈕 */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bgm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.85rem;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transition: all var(--transition-fast);
+      min-height: 38px;
+    }
+
+    .bgm-btn:hover {
+      border-color: var(--accent-pink);
+      background: rgba(255, 42, 133, 0.14);
+    }
+
+    .bgm-btn.is-playing {
+      border-color: var(--accent-pink);
+      background: rgba(255, 42, 133, 0.22);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+    }
+
+    /* 音浪動畫條 */
+    .equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+      width: 14px;
+    }
+
+    .equalizer span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      background: var(--text-secondary);
+      transition: background 0.2s;
+    }
+
+    .bgm-btn.is-playing .equalizer span {
+      background: var(--accent-pink);
+      animation: eqBounce 0.8s ease-in-out infinite alternate;
+    }
+
+    .bgm-btn.is-playing .equalizer span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .bgm-btn.is-playing .equalizer span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 13px; }
+    }
+
+    .mobile-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-size: 1.15rem;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-menu-toggle {
+        display: none;
+      }
+    }
+
+    /* 手機版橫向快速膠囊選單 + 展開抽屜 */
+    .mobile-quick-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .mobile-quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-quick-bar {
+        display: none;
+      }
+    }
+
+    .quick-pill {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.32rem 0.75rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .quick-pill:hover, .quick-pill:active {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+      color: #fff;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: #11141D;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.25rem 1.25rem;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       3. 首頁滿版夕陽城市 Hero 區 (Hero Section)
+       ========================================================================== */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding-top: calc(var(--nav-height) + 2.8rem);
+      padding-bottom: 3.5rem;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-section {
+        padding-top: calc(var(--nav-height) + 1.5rem);
+      }
+    }
+
+    /* 夕陽城市運動情境底圖層（純 CSS/SVG 高質感夕陽天際線 + 暖橘暮紫漸層遮罩） */
+    .hero-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 72% 38%, rgba(255, 118, 56, 0.55) 0%, rgba(255, 42, 133, 0.28) 28%, transparent 62%),
+        linear-gradient(135deg, #161026 0%, #2B1738 36%, #7E2A47 68%, #D95B38 100%);
+    }
+
+    /* 夕陽太陽與光暈 */
+    .hero-sun {
+      position: absolute;
+      right: 12%;
+      top: 18%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFF3D1 0%, #FF9E44 38%, rgba(255, 42, 133, 0.15) 72%, transparent 100%);
+      filter: blur(4px);
+      opacity: 0.85;
+      pointer-events: none;
+      animation: sunPulse 7s ease-in-out infinite alternate;
+    }
+
+    @media (min-width: 768px) {
+      .hero-sun {
+        width: 360px;
+        height: 360px;
+        right: 18%;
+        top: 14%;
+      }
+    }
+
+    @keyframes sunPulse {
+      0% { transform: scale(0.96); opacity: 0.78; }
+      100% { transform: scale(1.05); opacity: 0.94; }
+    }
+
+    /* 城市天際線與河濱高架橋剪影 SVG */
+    .hero-skyline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 46%;
+      pointer-events: none;
+      opacity: 0.82;
+    }
+
+    /* 深色/夕陽暖色多層漸層遮罩，確保白色與亮桃粉文字高對比 */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(13, 15, 20, 0.92) 0%, rgba(13, 15, 20, 0.72) 52%, rgba(13, 15, 20, 0.58) 100%),
+        linear-gradient(180deg, rgba(13, 15, 20, 0.65) 0%, rgba(13, 15, 20, 0.2) 50%, #0D0F14 100%);
+    }
+
+    /* Hero 內容雙欄佈局：手機上下堆疊，桌機左側 2/3 + 右側精準 1/3 */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .hero-content {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2.5rem;
+      }
+    }
+
+    .hero-left {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    /* 右側大頭照精準佔據首頁內容容器 1/3 版面寬度 */
+    .hero-right {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 768px) {
+      .hero-right {
+        flex: 0 0 33.3333%;
+        width: 33.3333%;
+        max-width: 33.3333%;
+        margin: 0;
+      }
+    }
+
+    /* 左上角極簡標語標籤 */
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--accent-pink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F3F4F6;
+      margin-bottom: 1.25rem;
+    }
+
+    /* 超大雙行撞色主標題 */
+    .hero-title {
+      font-size: clamp(3.3rem, 11vw, 6.2rem);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title-line1 {
+      display: block;
+      color: #FFFFFF;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-title-line2 {
+      display: block;
+      color: var(--accent-pink);
+      text-shadow: 0 0 28px rgba(255, 42, 133, 0.55), 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: #E2E8F0;
+      max-width: 540px;
+      margin-bottom: 2rem;
+      font-weight: 400;
+      line-height: 1.75;
+    }
+
+    @media (min-width: 768px) {
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* 俐落方正雙按鈕 (Sharp Rectangular Dual Buttons) */
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn-square {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.95rem 1.85rem;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      border-radius: 0; /* 俐落方正 */
+      transition: all var(--transition-fast);
+      min-height: 50px;
+      flex: 1 1 180px;
+    }
+
+    @media (min-width: 480px) {
+      .btn-square {
+        flex: 0 1 auto;
+      }
+    }
+
+    .btn-square-primary {
+      background: var(--accent-pink);
+      color: #FFFFFF;
+      border: 2px solid var(--accent-pink);
+      box-shadow: 0 10px 26px rgba(255, 42, 133, 0.42);
+    }
+
+    .btn-square-primary:hover {
+      background: var(--accent-pink-hover);
+      border-color: var(--accent-pink-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(255, 42, 133, 0.6);
+    }
+
+    .btn-square-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-square-outline:hover {
+      background: #FFFFFF;
+      color: #0D0F14;
+      transform: translateY(-2px);
+    }
+
+    .btn-square-weather {
+      background: rgba(255, 107, 53, 0.14);
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 158, 68, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-square-weather:hover {
+      background: linear-gradient(135deg, #FF6B35, #FF2A85);
+      border-color: #FF2A85;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(255, 107, 53, 0.42);
+    }
+
+    .btn-square-ride {
+      background: rgba(16, 185, 129, 0.14);
+      color: #FFFFFF;
+      border: 2px solid rgba(52, 211, 153, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-square-ride:hover {
+      background: linear-gradient(135deg, #10B981, #FF2A85);
+      border-color: #FF2A85;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Hero 數據小條 */
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .metric-num span {
+      color: var(--accent-pink);
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    /* 右側雜誌風頭像框架 (1/3 寬度) */
+    .avatar-frame {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(160deg, rgba(255, 42, 133, 0.35), rgba(255, 107, 53, 0.25));
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .avatar-frame::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 36px;
+      height: 36px;
+      border-top: 3px solid var(--accent-pink);
+      border-right: 3px solid var(--accent-pink);
+      pointer-events: none;
+    }
+
+    .avatar-frame::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: -6px;
+      width: 36px;
+      height: 36px;
+      border-bottom: 3px solid #FFFFFF;
+      border-left: 3px solid #FFFFFF;
+      pointer-events: none;
+    }
+
+    .avatar-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #1A1F2E;
+    }
+
+    .avatar-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 0.6s ease;
+    }
+
+    .avatar-frame:hover .avatar-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(8px);
+      border-left: 3px solid var(--accent-pink);
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .avatar-badge-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+    }
+
+    .avatar-badge-sub {
+      font-size: 0.68rem;
+      color: var(--accent-pink);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       4. 通用區塊標題與卡片樣式 (Sections & Cards)
+       ========================================================================== */
+    .section {
+      padding: 4.5rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .section {
+        padding: 6rem 0;
+      }
+    }
+
+    .section-alt {
+      background: linear-gradient(180deg, #0D0F14 0%, #111520 50%, #0D0F14 100%);
+    }
+
+    .section-header {
+      margin-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--accent-pink);
+      text-transform: uppercase;
+    }
+
+    .section-tag::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: var(--accent-pink);
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 680px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1.5rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .card:hover {
+      border-color: rgba(255, 42, 133, 0.45);
+      background: var(--bg-card-hover);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 42, 133, 0.16);
+      color: var(--accent-pink);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+    }
+
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ==========================================================================
+       5. 主題一：新手如何挑選公路車 (Road Bike Guide & Calculator)
+       ========================================================================== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 2rem;
+      }
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .spec-list li {
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .spec-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-pink);
+      font-weight: bold;
+    }
+
+    .spec-list strong {
+      color: #FFFFFF;
+    }
+
+    /* 互動工具箱 */
+    .tool-box {
+      background: linear-gradient(145deg, #161B26 0%, #11141C 100%);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .tool-box {
+        padding: 2rem;
+      }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .form-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      background: #0D0F14;
+      border: 1px solid var(--border-bright);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      min-height: 44px;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.25);
+    }
+
+    .calc-result-banner {
+      background: rgba(255, 42, 133, 0.1);
+      border-left: 4px solid var(--accent-pink);
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .result-highlight {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--accent-pink);
+    }
+
+    /* 人身部品勾選清單 */
+    .gear-checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .gear-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      background: #0D0F14;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 0.86rem;
+      user-select: none;
+      transition: all var(--transition-fast);
+    }
+
+    .gear-item.checked {
+      border-color: var(--accent-pink);
+      background: rgba(255, 42, 133, 0.12);
+    }
+
+    .gear-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .gear-item.checked .gear-checkbox {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       6. 主題二：精選騎車路線 (Cycling Routes)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-btn {
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      min-height: 40px;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-pink);
+      color: #FFFFFF;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+      color: #FFFFFF;
+    }
+
+    .routes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .routes-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+      }
+    }
+
+    .route-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+      transition: all var(--transition-fast);
+    }
+
+    .route-card:hover {
+      border-color: var(--accent-pink);
+      transform: translateY(-3px);
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .route-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: #0D0F14;
+      padding: 0.75rem;
+      margin: 1rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+
+    .route-stat-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .route-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .route-tip {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .route-book-btn {
+      margin-top: 0.95rem;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: rgba(255, 42, 133, 0.12);
+      border: 1px solid rgba(255, 42, 133, 0.55);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 40px;
+      transition: all var(--transition-fast);
+    }
+
+    .route-book-btn:hover {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+      box-shadow: 0 8px 20px rgba(255, 42, 133, 0.35);
+    }
+
+    /* ==========================================================================
+       6.5 新增模組：一周天氣與戶外運動指數 (Weekly Weather & Sport Index)
+       ========================================================================== */
+    .weather-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 158, 68, 0.35);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .weather-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.35rem 1.5rem;
+      }
+    }
+
+    .weather-region-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .region-pill {
+      padding: 0.5rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #0D0F14;
+      border: 1px solid var(--border-bright);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      min-height: 38px;
+    }
+
+    .region-pill:hover {
+      border-color: var(--accent-pink);
+      color: #FFFFFF;
+    }
+
+    .region-pill.active {
+      background: linear-gradient(135deg, var(--accent-pink), var(--sunset-orange));
+      border-color: var(--accent-pink);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(255, 42, 133, 0.35);
+    }
+
+    .weather-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .weather-refresh-btn {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      min-height: 36px;
+      transition: all var(--transition-fast);
+    }
+
+    .weather-refresh-btn:hover {
+      border-color: var(--accent-pink);
+      background: rgba(255, 42, 133, 0.18);
+    }
+
+    /* 7 天天氣卡片網格：手機橫向滑動或雙欄、桌面完整 7 欄/自適應網格 */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 1140px) {
+      .weather-grid {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.75rem;
+      }
+    }
+
+    .weather-day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1.1rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+      position: relative;
+    }
+
+    .weather-day-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-pink);
+    }
+
+    .weather-day-card.is-today {
+      border-color: var(--accent-pink);
+      background: linear-gradient(180deg, rgba(255, 42, 133, 0.14) 0%, var(--bg-card) 100%);
+    }
+
+    .w-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.45rem;
+    }
+
+    .w-day-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .w-day-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .w-icon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0.25rem 0;
+    }
+
+    .w-emoji {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .w-temp {
+      text-align: right;
+    }
+
+    .w-temp-max {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .w-temp-min {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .w-desc {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    .w-metrics {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: #0D0F14;
+      padding: 0.45rem 0.55rem;
+    }
+
+    .w-sport-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.35rem 0.5rem;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .w-sport-great {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .w-sport-windy {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .w-sport-indoor {
+      background: rgba(255, 42, 133, 0.16);
+      color: #FF6BA9;
+      border: 1px solid rgba(255, 42, 133, 0.35);
+    }
+
+    /* ==========================================================================
+       7. 主題三：運動美照分享與攝影秘訣 (Photo Gallery & Lightbox)
+       ========================================================================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .photo-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      cursor: pointer;
+      group: photo;
+    }
+
+    .photo-visual {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-visual img, .photo-visual svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .photo-card:hover .photo-visual img,
+    .photo-card:hover .photo-visual svg {
+      transform: scale(1.06);
+    }
+
+    .photo-caption {
+      padding: 1rem;
+      background: var(--bg-card);
+    }
+
+    .photo-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 0.25rem;
+    }
+
+    .photo-meta {
+      font-size: 0.78rem;
+      color: var(--accent-pink);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       8. 主題四：騎車與路跑雙棲資訊 (Cycling & Running Crossover)
+       ========================================================================== */
+    .zone-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .zone-row {
+      background: #0D0F14;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid var(--accent-pink);
+    }
+
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .zone-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .zone-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sunset-orange), var(--accent-pink));
+    }
+
+    /* ==========================================================================
+       9. 主題五：新手阻力訓練知識與訓練菜單 (Resistance Training & Timer)
+       ========================================================================== */
+    .workout-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .workout-tab {
+      flex: 1 1 200px;
+      padding: 0.85rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+
+    .workout-tab.active {
+      background: rgba(255, 42, 133, 0.15);
+      border-color: var(--accent-pink);
+    }
+
+    .workout-tab-day {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-pink);
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .workout-tab-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* 訓練打卡進度條與休息計時器列 */
+    .workout-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #151923;
+      border: 1px solid var(--border-subtle);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .workout-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #0D0F14;
+      margin-top: 0.45rem;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sunset-orange), var(--accent-pink));
+      transition: width 0.35s ease;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent-pink);
+      background: #0D0F14;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border-bright);
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .timer-btn {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-bright);
+      color: #FFFFFF;
+      min-height: 38px;
+      transition: all var(--transition-fast);
+    }
+
+    .timer-btn:hover {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .exercise-card.done {
+      border-color: var(--success-green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .exercise-check {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .exercise-card.done .exercise-check {
+      background: var(--success-green);
+      border-color: var(--success-green);
+      color: #0D0F14;
+    }
+
+    .exercise-info {
+      flex: 1;
+    }
+
+    .exercise-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .exercise-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .exercise-card.done .exercise-name {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .exercise-reps {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-pink);
+    }
+
+    .exercise-cue {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. 頁尾與懸浮音樂控制鈕 (Footer & Floating Audio Widget)
+       ========================================================================== */
+    .site-footer {
+      background: #08090C;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4rem 0 5.5rem;
+      text-align: center;
+    }
+
+    .footer-avatar {
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      margin: 0 auto 1.25rem;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent-pink), var(--sunset-orange));
+      box-shadow: 0 12px 30px rgba(255, 42, 133, 0.35);
+    }
+
+    .footer-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .footer-brand {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-motto {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.4rem;
+      border: 1px solid var(--border-bright);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      transition: all var(--transition-fast);
+    }
+
+    .back-to-top:hover {
+      background: var(--accent-pink);
+      border-color: var(--accent-pink);
+    }
+
+    /* 右下角懸浮音樂控制鈕 */
+    .floating-bgm {
+      position: fixed;
+      right: 1.1rem;
+      bottom: 1.1rem;
+      z-index: 990;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.65rem 1rem;
+      background: rgba(13, 15, 20, 0.92);
+      border: 1px solid var(--accent-pink);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+      transition: transform var(--transition-fast);
+    }
+
+    .floating-bgm:hover {
+      transform: translateY(-2px);
+    }
+
+    /* 狀態提示 Toast 與燈箱 Modal */
+    .toast-msg {
+      position: fixed;
+      bottom: 4.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(13, 15, 20, 0.96);
+      border: 1px solid var(--accent-pink);
+      color: #FFFFFF;
+      padding: 0.7rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: rgba(8, 9, 12, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      background: #151923;
+      border: 1px solid var(--border-bright);
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 38px;
+      height: 38px;
+      background: rgba(13, 15, 20, 0.85);
+      border: 1px solid var(--border-bright);
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      z-index: 5;
+    }
+
+    .lightbox-media {
+      width: 100%;
+      max-height: 58vh;
+      background: #0D0F14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-media img, .lightbox-media svg {
+      width: 100%;
+      height: auto;
+      max-height: 58vh;
+      object-fit: contain;
+    }
+
+    .lightbox-body {
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* ==========================================================================
+       11. 約騎聯絡專區與互動表單 (Group Ride & Contact Section + Modal)
+       ========================================================================== */
+    .ride-section {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255, 42, 133, 0.14), transparent 50%),
+        linear-gradient(180deg, #0D0F14 0%, #121723 100%);
+    }
+
+    .ride-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 960px) {
+      .ride-layout {
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: 2.25rem;
+        align-items: start;
+      }
+    }
+
+    .ride-info-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 42, 133, 0.32);
+      padding: 1.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .ride-rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .ride-rules-list li {
+      padding-left: 1.4rem;
+      position: relative;
+    }
+
+    .ride-rules-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent-pink);
+    }
+
+    .ride-form-card {
+      background: rgba(21, 25, 35, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-bright);
+      padding: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .ride-form-card {
+        padding: 2rem;
+      }
+    }
+
+    .ride-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .ride-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .ride-form-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .form-textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background: #0D0F14;
+      border: 1px solid var(--border-bright);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.25);
+    }
+
+    .form-input.input-error,
+    .form-select.input-error {
+      border-color: #EF4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+
+    .field-error-text {
+      font-size: 0.76rem;
+      color: #F87171;
+      min-height: 1rem;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .activity-chip {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #0D0F14;
+      border: 1px solid var(--border-bright);
+      color: var(--text-secondary);
+      min-height: 36px;
+      transition: all var(--transition-fast);
+    }
+
+    .activity-chip.active {
+      background: rgba(255, 42, 133, 0.2);
+      border-color: var(--accent-pink);
+      color: #FFFFFF;
+    }
+
+    .ride-submit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    /* 已送出約騎報名紀錄與一鍵複製區 */
+    .ride-records-box {
+      margin-top: 1.75rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ride-record-item {
+      background: #0D0F14;
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      border-left: 4px solid var(--accent-pink);
+      padding: 1rem 1.15rem;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .ride-record-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .mini-action-btn {
+      padding: 0.42rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      min-height: 34px;
+      transition: all var(--transition-fast);
+    }
+
+    .mini-action-btn:hover {
+      border-color: var(--accent-pink);
+      background: rgba(255, 42, 133, 0.2);
+    }
+
+    /* 約騎聯絡快速彈窗 (Modal) */
+    .ride-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1350;
+      background: rgba(8, 9, 12, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .ride-modal.open {
+      display: flex;
+    }
+
+    .ride-modal-dialog {
+      background: #151923;
+      border: 1px solid var(--accent-pink);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .ride-modal-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 0.9rem;
+      width: 36px;
+      height: 36px;
+      background: #0D0F14;
+      border: 1px solid var(--border-bright);
+      color: #FFFFFF;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 隱藏原生背景音樂播放器 -->
+  <audio id="bgmAudio" loop preload="metadata" crossorigin="anonymous">
+    <source src="https://img.ai365.fans/artworks/80b7f803-ef8f-4e35-9310-1121abe10fa7/yfd00z5efw8.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- ==========================================================================
+       頂部導覽列 (Header)
+       ========================================================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <!-- 左上角極簡品牌與標語 -->
+      <a href="#top" class="brand-block">
+        <span class="brand-title"><span class="brand-dot"></span>JOJO的騎妙冒險運動誌</span>
+        <span class="brand-slogan">RIDE · RUN · LIFT｜每天一點點，遇見更強大的自己</span>
+      </a>
+
+      <!-- 桌機版導覽連結 -->
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#roadbike" class="nav-link">公路車挑選</a>
+        <a href="#routes" class="nav-link">精選路線</a>
+        <a href="#weather" class="nav-link">一周天氣</a>
+        <a href="#gallery" class="nav-link">運動美照</a>
+        <a href="#dual-sport" class="nav-link">騎跑雙棲</a>
+        <a href="#strength" class="nav-link">阻力訓練菜單</a>
+        <a href="#group-ride" class="nav-link" style="color:var(--accent-pink);">約騎聯絡</a>
+      </nav>
+
+      <!-- 右側音樂開關與手機選單鈕 -->
+      <div class="header-actions">
+        <button type="button" class="bgm-btn" id="headerBgmBtn" aria-label="切換背景音樂">
+          <span class="equalizer" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="headerBgmText">BGM OFF</span>
+        </button>
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="開啟選單" aria-expanded="false">☰</button>
+      </div>
+    </div>
+
+    <!-- 手機版橫向快速滑動膠囊選單 -->
+    <div class="mobile-quick-bar" aria-label="快速導覽">
+      <a href="#roadbike" class="quick-pill">🚴 公路車挑選</a>
+      <a href="#routes" class="quick-pill">🗺️ 騎車路線</a>
+      <a href="#weather" class="quick-pill">🌤️ 一周天氣</a>
+      <a href="#gallery" class="quick-pill">📸 美照分享</a>
+      <a href="#dual-sport" class="quick-pill">🏃 騎跑資訊</a>
+      <a href="#strength" class="quick-pill">🏋️ 阻力訓練</a>
+      <a href="#group-ride" class="quick-pill" style="border-color:var(--accent-pink);color:#fff;">🤝 約騎聯絡</a>
+    </div>
+
+    <!-- 手機版展開抽屜選單 -->
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="行動版完整選單">
+      <a href="#roadbike" class="drawer-link">01. 新手如何挑選公路車</a>
+      <a href="#routes" class="drawer-link">02. 精選騎車路線指南</a>
+      <a href="#weather" class="drawer-link">03. 一周天氣與戶外運動指數</a>
+      <a href="#gallery" class="drawer-link">04. 運動美照與攝影秘訣</a>
+      <a href="#dual-sport" class="drawer-link">05. 騎車與路跑雙棲訓練</a>
+      <a href="#strength" class="drawer-link">06. 新手阻力訓練與一週菜單</a>
+      <a href="#group-ride" class="drawer-link" style="color:var(--accent-pink);">07. 約騎聯絡與團練報名</a>
+    </nav>
+  </header>
+
+  <!-- ==========================================================================
+       首頁滿版夕陽城市 Hero 區 (Hero Section)
+       ========================================================================== -->
+  <section class="hero-section" id="top">
+    <!-- 夕陽城市運動情境底圖與天際線剪影 -->
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="hero-sun"></div>
+      <svg class="hero-skyline" viewBox="0 0 1440 360" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="cityGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E142C" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#0D0F14" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+        <!-- 遠景城市建築剪影 -->
+        <path fill="url(#cityGrad)" d="M0,260 L0,210 L45,210 L45,170 L95,170 L95,220 L140,220 L140,145 L185,145 L185,195 L235,195 L235,120 L270,120 L270,95 L295,95 L295,120 L320,120 L320,205 L380,205 L380,155 L440,155 L440,215 L510,215 L510,130 L565,130 L565,180 L620,180 L620,110 L660,110 L660,70 L682,70 L682,45 L694,45 L694,70 L715,70 L715,140 L780,140 L780,195 L845,195 L845,135 L910,135 L910,185 L975,185 L975,125 L1035,125 L1035,175 L1100,175 L1100,105 L1155,105 L1155,165 L1220,165 L1220,140 L1285,140 L1285,195 L1360,195 L1360,160 L1440,160 L1440,360 L0,360 Z" />
+        <!-- 河濱斜張橋與公路動態弧線 -->
+        <path d="M0,305 Q480,245 960,295 T1440,275" fill="none" stroke="#FF2A85" stroke-width="2.5" stroke-opacity="0.45" />
+        <path d="M0,322 Q520,275 1040,315 T1440,300" fill="none" stroke="#FF9E44" stroke-width="1.5" stroke-opacity="0.35" />
+      </svg>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <!-- 主視覺雙欄容器 -->
+    <div class="container hero-content">
+      <!-- 左側：超大雙行撞色主標題 + 俐落方正雙按鈕 -->
+      <div class="hero-left">
+        <div class="hero-eyebrow">SUNSET CITY EDITION · 戶外與肌力全指南</div>
+        <h1 class="hero-title">
+          <span class="hero-title-line1">轉個彎</span>
+          <span class="hero-title-line2">就到</span>
+        </h1>
+        <p class="hero-subtitle">
+          別讓「還沒準備好」擋住出發的腳步。從第一台公路車挑選、夕陽河濱兜風路線、路跑配速心法到新手阻力訓練菜單，陪你把每一次汗水都變成最帥的風景。
+        </p>
+        <!-- 俐落方正按鈕列（含一周天氣與約騎聯絡） -->
+        <div class="hero-cta-group">
+          <a href="#roadbike" class="btn-square btn-square-primary">探索運動指南 →</a>
+          <a href="#strength" class="btn-square btn-square-outline">查看訓練菜單</a>
+          <a href="#weather" class="btn-square btn-square-weather" id="heroWeatherBtn">🌤️ 一周天氣</a>
+          <button type="button" class="btn-square btn-square-ride" id="heroOpenRideModalBtn">🤝 約騎聯絡</button>
+        </div>
+
+        <!-- 運動核心亮點數據 -->
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <span class="metric-num">01<span> / 公路車</span></span>
+            <span class="metric-label">車架尺寸與預算速算</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-num">02<span> / 騎與跑</span></span>
+            <span class="metric-label">經典路線與配速轉換</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-num">03<span> / 阻力訓練</span></span>
+            <span class="metric-label">一週課表與休息計時</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：精準佔據首頁版面 1/3 寬度的大頭照 -->
+      <div class="hero-right">
+        <div class="avatar-frame">
+          <div class="avatar-img-wrap">
+            <img
+              src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/80b7f803-ef8f-4e35-9310-1121abe10fa7/4tykt00czfg.png"
+              alt="JOJO的騎妙冒險運動誌 主理人形象照"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/151923/FF2A85?text=JOJO+SPORT+LOG';"
+            />
+            <div class="avatar-badge">
+              <div>
+                <div class="avatar-badge-title">JOJO｜運動冒險主理人</div>
+                <div class="avatar-badge-sub">公路車 · 路跑 · 阻力訓練</div>
+              </div>
+              <span style="color:#FF2A85;font-weight:900;">● LIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題一：新手如何挑選公路車 (Road Bike Selection & Calculator)
+       ========================================================================== -->
+  <section class="section" id="roadbike">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 01 · ROAD BIKE GUIDE</span>
+        <h2 class="section-title">新手如何挑選第一台公路車？</h2>
+        <p class="section-desc">
+          挑車不必盲目追高階！先搞懂車架材質、騎乘幾何與變速等級，把預算留一部分給安全帽與車褲，才能騎得安全又長久。
+        </p>
+      </div>
+
+      <!-- 三大核心選車知識卡 -->
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge">車架材質</span>
+          <h3 class="card-title" style="margin-top:0.65rem;">鋁合金 vs 碳纖維</h3>
+          <ul class="spec-list">
+            <li><strong>鋁合金車架（入門首選）：</strong>剛性直接、耐碰撞、CP值極高，搭配「碳纖維前叉」即可有效過濾手部震動，預算約 2～3.5 萬元。</li>
+            <li><strong>碳纖維車架（進階長途）：</strong>重量輕盈、吸震性極佳，爬坡與長距離 100K 體感更舒適，預算約 4.5 萬元起。</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="badge">車架幾何</span>
+          <h3 class="card-title" style="margin-top:0.65rem;">耐力型 vs 競賽型</h3>
+          <ul class="spec-list">
+            <li><strong>耐力型（Endurance）：</strong>頭管較高、上管較短，上半身姿勢較挺立，肩頸與下背壓力小，最適合新手與假日河濱長騎。</li>
+            <li><strong>競賽型（Race / Aero）：</strong>低風阻趴姿、攻擊性強，需要良好的核心肌群與柔軟度支撐。</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="badge">變速套件</span>
+          <h3 class="card-title" style="margin-top:0.65rem;">Shimano 入門階級解析</h3>
+          <ul class="spec-list">
+            <li><strong>Claris (16速) / Sora (18速)：</strong>足以應付河濱平路與緩坡，保養零件親民。</li>
+            <li><strong>Tiagra (20速) / 105 (22/24速)：</strong>齒比更綿密、煞車手感與變速精準度大幅提升，是「一次到位」最受歡迎的甜蜜點。</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 原生 JS 公路車尺寸與預算速算器 + 人身部品清單 -->
+      <div class="tool-box">
+        <h3 class="card-title" style="margin-bottom:0.35rem;">📐 JOJO 公路車尺寸與預算速算器</h3>
+        <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+          輸入你的身高（與選填跨高），立即算出建議車架尺寸、座墊高度參考與新手必備裝備清單！
+        </p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="riderHeight">身高 (cm)</label>
+            <input type="number" id="riderHeight" class="form-input" value="168" min="140" max="205" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="riderInseam">跨高 (cm，選填)</label>
+            <input type="number" id="riderInseam" class="form-input" placeholder="例如：76（可留空自動估算）" min="60" max="105" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bikeBudget">總預算區間 (新台幣)</label>
+            <select id="bikeBudget" class="form-select">
+              <option value="entry">20,000 - 30,000 元（純新手入門）</option>
+              <option value="sweet" selected>30,000 - 50,000 元（黃金甜蜜點）</option>
+              <option value="pro">50,000 元以上（碳纖碟煞進階）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-result-banner" id="bikeCalcResult">
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">建議車架尺寸 / 有效上管</div>
+            <div class="result-highlight" id="frameSizeOutput">S 號（51 - 52 cm）</div>
+            <div style="font-size:0.84rem;color:#E2E8F0;margin-top:0.2rem;" id="saddleHeightOutput">建議座墊高度（BB中心至座墊頂）：約 66.2 cm</div>
+          </div>
+          <div style="max-width:420px;font-size:0.86rem;color:var(--text-secondary);" id="budgetAdviceOutput">
+            💡 <strong>配置建議：</strong>建議預留約 4,500～6,000 元給安全帽、車褲與前後燈，成車鎖定鋁合金碟煞＋Tiagra 或 105 套件！
+          </div>
+        </div>
+
+        <div style="margin-top:1.35rem;">
+          <div style="font-size:0.85rem;font-weight:700;color:#FFFFFF;">✅ 新手交車必備人身部品勾選表（點擊打勾確認）：</div>
+          <div class="gear-checklist" id="gearChecklist"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題二：精選騎車路線 (Cycling Routes)
+       ========================================================================== -->
+  <section class="section section-alt" id="routes">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 02 · CYCLING ROUTES</span>
+        <h2 class="section-title">精選騎車路線推薦</h2>
+        <p class="section-desc">
+          無論是下班後的夕陽河濱微風，還是週末挑戰雲海爬坡，挑選一條適合今天心情的路線出發吧！
+        </p>
+      </div>
+
+      <!-- 路線篩選按鈕 -->
+      <div class="filter-bar" role="group" aria-label="路線類型篩選">
+        <button type="button" class="filter-btn active" data-filter="all">全部路線 (6)</button>
+        <button type="button" class="filter-btn" data-filter="riverside">🌅 休閒河濱</button>
+        <button type="button" class="filter-btn" data-filter="climb">⛰️ 進階爬坡</button>
+        <button type="button" class="filter-btn" data-filter="scenic">🌿 風景環線</button>
+      </div>
+
+      <!-- 動態渲染路線卡片容器 -->
+      <div class="routes-grid" id="routesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       新增主題：一周天氣與戶外運動指數 (Weekly Weather & Outdoor Sport Index)
+       ========================================================================== -->
+  <section class="section" id="weather">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">WEEKLY FORECAST · OUTDOOR SPORT INDEX</span>
+        <h2 class="section-title">一周天氣與戶外騎跑適宜度</h2>
+        <p class="section-desc">
+          出發前先看風速、氣溫與降雨機率！系統自動為你評估每日適合「外出破風騎車／路跑」或「留在健身房執行阻力訓練菜單」。
+        </p>
+      </div>
+
+      <!-- 地區切換與狀態更新列 -->
+      <div class="weather-controls">
+        <div class="weather-region-pills" id="weatherRegionPills" role="group" aria-label="選擇台灣騎跑熱點地區"></div>
+        <div class="weather-status-bar">
+          <span id="weatherSourceNote">資料來源：即時氣象預報</span>
+          <button type="button" class="weather-refresh-btn" id="weatherRefreshBtn">↻ 重新整理</button>
+        </div>
+      </div>
+
+      <!-- 7 天預報卡片網格 -->
+      <div class="weather-grid" id="weatherGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題三：運動美照分享與攝影秘訣 (Photo Gallery)
+       ========================================================================== -->
+  <section class="section section-alt" id="gallery">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 03 · PHOTO JOURNAL</span>
+        <h2 class="section-title">運動美照分享與構圖小撇步</h2>
+        <p class="section-desc">
+          騎車與跑步不只是數據紀錄，更是收集光影的過程。點擊任一張照片卡片，查看大圖與現場拍攝參數！
+        </p>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題四：騎車與路跑雙棲資訊 (Cycling & Running Crossover)
+       ========================================================================== -->
+  <section class="section section-alt" id="dual-sport">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 04 · CYCLING × RUNNING</span>
+        <h2 class="section-title">騎車與路跑：1 + 1 > 2 的雙棲訓練法</h2>
+        <p class="section-desc">
+          跑步高效燃脂、強化骨密度；騎車低衝擊、拉長有氧耐力時間。兩者交替訓練，能大幅降低運動傷害並突破體能撞牆期。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- 左側：雙棲互補知識與心率區間 -->
+        <div class="card">
+          <h3 class="card-title">💓 有氧與心率區間對照表（最大心率 %）</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">
+            新手最常犯的錯是「每次出門都用全力衝刺」。把 80% 的訓練留在 Zone 2 輕鬆聊天的強度，有氧引擎才會越變越大顆！
+          </p>
+
+          <div class="zone-bars">
+            <div class="zone-row" style="border-left-color:#38BDF8;">
+              <div class="zone-header"><span>Zone 1 動態恢復 (50% - 60%)</span><span>輕鬆散步 / 慢踩排酸</span></div>
+              <div class="zone-track"><div class="zone-fill" style="width:45%;background:#38BDF8;"></div></div>
+            </div>
+            <div class="zone-row" style="border-left-color:#10B981;">
+              <div class="zone-header"><span>Zone 2 基礎有氧燃脂 (60% - 70%)</span><span>可完整對話 · 雙棲黃金區</span></div>
+              <div class="zone-track"><div class="zone-fill" style="width:65%;background:#10B981;"></div></div>
+            </div>
+            <div class="zone-row" style="border-left-color:#F59E0B;">
+              <div class="zone-header"><span>Zone 3 節奏耐力 (70% - 80%)</span><span>微喘但穩定 · 長距離巡航</span></div>
+              <div class="zone-track"><div class="zone-fill" style="width:80%;background:#F59E0B;"></div></div>
+            </div>
+            <div class="zone-row" style="border-left-color:#FF2A85;">
+              <div class="zone-header"><span>Zone 4-5 乳酸閾值與衝刺 (80%+)</span><span>間歇突破 · 每週最多1次</span></div>
+              <div class="zone-track"><div class="zone-fill" style="width:96%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：原生 JS 路跑配速與完賽時間換算器 -->
+        <div class="card" style="border-color:rgba(255,42,133,0.35);">
+          <span class="badge">互動工具</span>
+          <h3 class="card-title" style="margin-top:0.6rem;">⏱️ 路跑配速與完賽時間計算器</h3>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1rem;">
+            設定目標賽事距離與每公里配速，立即換算預估完賽時間與平均時速（km/h）。
+          </p>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="runDistance">目標距離</label>
+            <select id="runDistance" class="form-select">
+              <option value="5">5 公里（新手體驗路跑）</option>
+              <option value="10" selected>10 公里（進階挑戰組）</option>
+              <option value="21.0975">21.1 公里（半程馬拉松）</option>
+              <option value="42.195">42.2 公里（全程馬拉松）</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.1rem;">
+            <div class="form-group">
+              <label class="form-label" for="paceMin">配速（分 / km）</label>
+              <input type="number" id="paceMin" class="form-input" value="6" min="2" max="15" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="paceSec">配速（秒 / km）</label>
+              <input type="number" id="paceSec" class="form-input" value="0" min="0" max="59" />
+            </div>
+          </div>
+
+          <div class="calc-result-banner">
+            <div>
+              <div style="font-size:0.76rem;color:var(--text-secondary);">預估完賽總時間</div>
+              <div class="result-highlight" id="finishTimeOutput">01:00:00</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.76rem;color:var(--text-secondary);">平均時速</div>
+              <div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;" id="avgSpeedOutput">10.0 km/h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題五：新手阻力訓練知識與訓練菜單 (Resistance Training & Workout Menu)
+       ========================================================================== -->
+  <section class="section" id="strength">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 05 · RESISTANCE TRAINING</span>
+        <h2 class="section-title">新手阻力訓練知識與一週菜單</h2>
+        <p class="section-desc">
+          想要騎車爬坡更有力、跑步後半段不掉速、膝蓋與下背不痠痛？每週安排 2～3 次肌力訓練是最值得的投資！
+        </p>
+      </div>
+
+      <!-- 新手重訓四大核心觀念 -->
+      <div class="grid-3" style="margin-bottom:2.25rem;">
+        <div class="card">
+          <h3 class="card-title">📈 1. 漸進式超負荷</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            肌肉需要比平常稍高一點的刺激才會成長。先求「動作軌跡標準、不代償」，再逐步增加重量、次數或放慢離心下放速度。
+          </p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🦵 2. 多關節大肌群優先</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            優先訓練深蹲、硬舉、划船與推舉等複合動作，一次啟動臀腿、核心與背部，對騎乘踩踏與跑步推進最直接有效。
+          </p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🫁 3. 呼吸與核心張力</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            發力階段吐氣、離心下放吸氣，切勿憋氣硬撐；啟動前先微收肋骨與腹部，像穿上一層隱形護腰保護脊椎。
+          </p>
+        </div>
+      </div>
+
+      <!-- 互動式一週新手阻力訓練菜單 -->
+      <div class="workout-tabs" role="tablist" aria-label="一週訓練菜單切換">
+        <button type="button" class="workout-tab active" data-day="day1">
+          <span class="workout-tab-day">DAY 01 · 週二建議</span>
+          <span class="workout-tab-name">下肢推進與臀腿力量</span>
+        </button>
+        <button type="button" class="workout-tab" data-day="day2">
+          <span class="workout-tab-day">DAY 02 · 週四建議</span>
+          <span class="workout-tab-name">上肢推拉與騎乘姿態</span>
+        </button>
+        <button type="button" class="workout-tab" data-day="day3">
+          <span class="workout-tab-day">DAY 03 · 週六建議</span>
+          <span class="workout-tab-name">核心抗旋與單腳穩定</span>
+        </button>
+      </div>
+
+      <!-- 今日訓練進度條 + 原生組間休息倒數計時器 -->
+      <div class="workout-toolbar">
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:700;">
+            <span>今日動作完成度（點擊下方動作卡片打卡）</span>
+            <span id="workoutProgressText" style="color:var(--accent-pink);">0 / 4 完成 (0%)</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="workoutProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="timer-box">
+          <span style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">組間休息：</span>
+          <span class="timer-display" id="restTimerDisplay">01:00</span>
+          <button type="button" class="timer-btn" data-seconds="60">60秒</button>
+          <button type="button" class="timer-btn" data-seconds="90">90秒</button>
+          <button type="button" class="timer-btn" id="timerResetBtn">重設</button>
+        </div>
+      </div>
+
+      <!-- 動作清單動態區 -->
+      <div class="exercise-list" id="exerciseList"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       主題六：約騎聯絡與團練報名表單 (Group Ride & Contact Section)
+       ========================================================================== -->
+  <section class="section ride-section" id="group-ride">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">CHAPTER 06 · JOIN THE RIDE</span>
+        <h2 class="section-title">約騎聯絡・一起轉個彎就到！</h2>
+        <p class="section-desc">
+          一個人騎車可以很自由，一群人約騎可以走得更遠。無論你是剛牽新車怕跟不上、想約大台北夕陽河濱 Coffee Ride，還是想交流路跑與重訓課表，填寫表單就能快速預約！
+        </p>
+      </div>
+
+      <div class="ride-layout">
+        <!-- 左側：JOJO 約騎公約與集合資訊 -->
+        <aside class="ride-info-card">
+          <div>
+            <span class="badge">JOJO 約騎小公約</span>
+            <h3 class="card-title" style="margin-top:0.65rem;">新手友善 · 不放生團練原則</h3>
+          </div>
+          <ul class="ride-rules-list">
+            <li><strong>安全第一：</strong>參加約騎請務必配戴安全帽，夜騎／夕陽騎需開啟前後警示燈。</li>
+            <li><strong>分組配速不放生：</strong>依報名程度分為「休閒賞景組（18-22 km/h）」與「有氧巡航組（23-27 km/h）」，路口與折返點皆會等待集結。</li>
+            <li><strong>咖啡補給文化：</strong>每趟約騎中途或終點必排一間質感咖啡廳或在地補給站，拍照交流裝備心得。</li>
+            <li><strong>多元交流：</strong>除了公路車約騎，也歡迎預約晨跑配速團、新手買車陪同建議或健身房訓練交流。</li>
+          </ul>
+          <div style="background:#0D0F14;padding:1rem;border-left:3px solid var(--accent-pink);font-size:0.84rem;color:var(--text-secondary);">
+            📍 <strong style="color:#FFFFFF;">常駐集合點：</strong>新北三重水漾公園、大稻埕碼頭貨櫃市集、台北劍南路／楓林橋起點。
+          </div>
+        </aside>
+
+        <!-- 右側：互動式約騎聯絡表單 + 本地報名紀錄 -->
+        <div class="ride-form-card">
+          <h3 class="card-title" style="margin-bottom:0.35rem;">🤝 填寫約騎／聯絡報名表</h3>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+            送出後會立即產生格式化約騎訊息，方便你一鍵複製傳送至 LINE 或 Instagram 與 JOJO 確認集合時間！
+          </p>
+
+          <form id="rideContactForm" novalidate>
+            <div class="ride-form-grid">
+              <!-- 稱呼 -->
+              <div class="form-group">
+                <label class="form-label" for="rideName">你的稱呼 / 暱稱 *</label>
+                <input type="text" id="rideName" class="form-input" placeholder="例如：小宇 / Alex" required />
+                <span class="field-error-text" id="errRideName"></span>
+              </div>
+
+              <!-- 聯絡方式類型 -->
+              <div class="form-group">
+                <label class="form-label" for="rideChannel">偏好聯絡管道 *</label>
+                <select id="rideChannel" class="form-select">
+                  <option value="LINE ID">LINE ID</option>
+                  <option value="Instagram">Instagram 帳號</option>
+                  <option value="Email">電子信箱 Email</option>
+                </select>
+                <span class="field-error-text"></span>
+              </div>
+
+              <!-- 聯絡帳號 -->
+              <div class="form-group ride-form-full">
+                <label class="form-label" for="rideContactHandle">聯絡帳號 / Email *</label>
+                <input type="text" id="rideContactHandle" class="form-input" placeholder="請輸入 LINE ID、IG 帳號或 Email" required />
+                <span class="field-error-text" id="errRideHandle"></span>
+              </div>
+
+              <!-- 活動類型快速選擇 -->
+              <div class="form-group ride-form-full">
+                <label class="form-label">想參加的活動類型</label>
+                <div class="chip-group" id="rideActivityChips">
+                  <button type="button" class="activity-chip active" data-val="🚴 公路車約騎">🚴 公路車約騎</button>
+                  <button type="button" class="activity-chip" data-val="🏃 晨跑 / 夕陽路跑">🏃 晨跑 / 夕陽路跑</button>
+                  <button type="button" class="activity-chip" data-val="🛠️ 新手挑車 / 裝備諮詢">🛠️ 新手挑車 / 裝備諮詢</button>
+                  <button type="button" class="activity-chip" data-val="🏋️ 阻力訓練交流">🏋️ 阻力訓練交流</button>
+                </div>
+                <input type="hidden" id="rideActivity" value="🚴 公路車約騎" />
+              </div>
+
+              <!-- 偏好路線 -->
+              <div class="form-group">
+                <label class="form-label" for="rideRouteSelect">偏好路線或集合地點</label>
+                <select id="rideRouteSelect" class="form-select">
+                  <option value="大台北河濱夕陽黃金線（大稻埕 ⇄ 淡水）">大台北河濱夕陽線（大稻埕 ⇄ 淡水）</option>
+                  <option value="新北三重水漾公園 ⇄ 關渡大橋">新北三重水漾公園 ⇄ 關渡大橋</option>
+                  <option value="台北經典爬坡：楓林橋 → 風櫃嘴">台北爬坡：楓林橋 → 風櫃嘴</option>
+                  <option value="日月潭環湖經典路線">日月潭環湖經典路線</option>
+                  <option value="台中潭雅神綠園道">台中潭雅神綠園道</option>
+                  <option value="高雄愛河之心 → 西子灣海風夕陽線">高雄愛河之心 → 西子灣</option>
+                  <option value="桃園羅馬公路經典挑戰">桃園羅馬公路挑戰</option>
+                  <option value="其他自訂路線（寫在備註）">其他自訂路線（寫在備註）</option>
+                </select>
+              </div>
+
+              <!-- 程度自評 -->
+              <div class="form-group">
+                <label class="form-label" for="rideLevel">目前運動程度自評</label>
+                <select id="rideLevel" class="form-select">
+                  <option value="純新手入門（休閒賞景 18-22 km/h）">純新手入門（休閒賞景 18-22 km/h）</option>
+                  <option value="穩健有氧組（均速 23-27 km/h）">穩健有氧組（均速 23-27 km/h）</option>
+                  <option value="進階破風組（均速 28 km/h 以上）">進階破風組（均速 28 km/h 以上）</option>
+                  <option value="路跑 / 重訓交流為主">路跑 / 重訓交流為主</option>
+                </select>
+              </div>
+
+              <!-- 預計日期 -->
+              <div class="form-group">
+                <label class="form-label" for="rideDate">希望約騎日期 *</label>
+                <input type="date" id="rideDate" class="form-input" required />
+                <span class="field-error-text" id="errRideDate"></span>
+              </div>
+
+              <!-- 偏好時段 -->
+              <div class="form-group">
+                <label class="form-label" for="rideTimeSlot">偏好出發時段</label>
+                <select id="rideTimeSlot" class="form-select">
+                  <option value="🌅 晨騎時段（06:00 - 09:00）">🌅 晨騎時段（06:00 - 09:00）</option>
+                  <option value="🌇 夕陽黃金時段（16:00 - 18:30）" selected>🌇 夕陽黃金時段（16:00 - 18:30）</option>
+                  <option value="🌙 河濱夜騎 / 夜跑（19:30 - 21:30）">🌙 河濱夜騎 / 夜跑（19:30 - 21:30）</option>
+                  <option value="☀️ 週末彈性皆可">☀️ 週末彈性皆可</option>
+                </select>
+              </div>
+
+              <!-- 備註 -->
+              <div class="form-group ride-form-full">
+                <label class="form-label" for="rideNote">備註或想對 JOJO 說的話</label>
+                <textarea id="rideNote" class="form-textarea" placeholder="例如：剛入手人生第一台鋁合金公路車，想一起騎河濱喝咖啡順便請教變速技巧！"></textarea>
+              </div>
+            </div>
+
+            <div class="ride-submit-row">
+              <button type="submit" class="btn-square btn-square-primary" id="rideSubmitBtn" style="flex:1 1 220px;">送出約騎報名單 ✓</button>
+              <button type="button" class="btn-square btn-square-outline" id="rideResetFormBtn" style="flex:0 1 auto;">清除重填</button>
+            </div>
+          </form>
+
+          <!-- 已儲存的約騎報名紀錄與一鍵複製面板 -->
+          <div class="ride-records-box" id="rideRecordsBox" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+              <strong style="font-size:0.92rem;color:#FFFFFF;">📋 我的約騎報名紀錄（可一鍵複製傳送給 JOJO）</strong>
+              <button type="button" class="mini-action-btn" id="clearAllRideRecordsBtn">清空全部紀錄</button>
+            </div>
+            <div id="rideRecordsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       頁尾 (Footer)
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-avatar">
+        <img
+          src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/80b7f803-ef8f-4e35-9310-1121abe10fa7/4tykt00czfg.png"
+          alt="JOJO 頭像"
+          onerror="this.onerror=null;this.src='https://placehold.co/288x288/151923/FF2A85?text=JOJO';"
+        />
+      </div>
+      <div class="footer-brand">JOJO的騎妙冒險運動誌</div>
+      <p class="footer-motto">
+        「轉個彎就到。」每一次踩踏、每一步奔跑、每一組深蹲，都在把昨天的猶豫甩在身後。
+      </p>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+        <a href="#group-ride" class="back-to-top" style="border-color:var(--accent-pink);background:rgba(255,42,133,0.16);">🤝 立即約騎聯絡</a>
+        <a href="#top" class="back-to-top">↑ 返回頁面頂部</a>
+      </div>
+      <div style="margin-top:2rem;font-size:0.78rem;color:var(--text-muted);">
+        © 2026 JOJO的騎妙冒險運動誌 · 純原生行動版優先運動生活誌
+      </div>
+    </div>
+  </footer>
+
+  <!-- 約騎聯絡快速彈窗 Modal（點擊首頁約騎聯絡或路線預約鈕時開啟） -->
+  <div class="ride-modal" id="rideModal" role="dialog" aria-modal="true" aria-labelledby="rideModalTitle">
+    <div class="ride-modal-dialog">
+      <button type="button" class="ride-modal-close" id="rideModalClose" aria-label="關閉約騎視窗">✕</button>
+      <span class="badge">QUICK BOOKING</span>
+      <h3 id="rideModalTitle" style="font-size:1.3rem;font-weight:900;margin:0.5rem 0 0.35rem;">🤝 快速預約 JOJO 約騎 / 團練</h3>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1.1rem;">
+        填寫基本聯絡資訊與想騎的路線，送出後會自動儲存並產生可一鍵複製的約騎邀請卡！
+      </p>
+      <form id="quickRideForm" novalidate>
+        <div class="ride-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="qRideName">你的稱呼 / 暱稱 *</label>
+            <input type="text" id="qRideName" class="form-input" placeholder="例如：小宇" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qRideChannel">聯絡管道 *</label>
+            <select id="qRideChannel" class="form-select">
+              <option value="LINE ID">LINE ID</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Email">Email</option>
+            </select>
+          </div>
+          <div class="form-group ride-form-full">
+            <label class="form-label" for="qRideHandle">聯絡帳號 / Email *</label>
+            <input type="text" id="qRideHandle" class="form-input" placeholder="請輸入 LINE ID、IG 或 Email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qRideRoute">預約路線</label>
+            <select id="qRideRoute" class="form-select">
+              <option value="大台北河濱夕陽黃金線（大稻埕 ⇄ 淡水）">大台北河濱夕陽線（大稻埕 ⇄ 淡水）</option>
+              <option value="新北三重水漾公園 ⇄ 關渡大橋">新北三重水漾公園 ⇄ 關渡大橋</option>
+              <option value="台北經典爬坡：楓林橋 → 風櫃嘴">台北爬坡：楓林橋 → 風櫃嘴</option>
+              <option value="日月潭環湖經典路線">日月潭環湖經典路線</option>
+              <option value="台中潭雅神綠園道">台中潭雅神綠園道</option>
+              <option value="高雄愛河之心 → 西子灣海風夕陽線">高雄愛河之心 → 西子灣</option>
+              <option value="桃園羅馬公路經典挑戰">桃園羅馬公路挑戰</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qRideDate">希望約騎日期 *</label>
+            <input type="date" id="qRideDate" class="form-input" required />
+          </div>
+          <div class="form-group ride-form-full">
+            <label class="form-label" for="qRideNote">備註（均速程度 / 集合地點）</label>
+            <input type="text" id="qRideNote" class="form-input" placeholder="例如：新手均速約 20，希望夕陽時段出發" />
+          </div>
+        </div>
+        <div class="ride-submit-row">
+          <button type="submit" class="btn-square btn-square-primary" id="qRideSubmitBtn" style="width:100%;">確認送出約騎申請 ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 右下角懸浮背景音樂控制鈕 -->
+  <button type="button" class="floating-bgm" id="floatingBgmBtn" aria-label="懸浮背景音樂開關">
+    <span class="equalizer" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="floatingBgmText">開啟夕陽 BGM</span>
+  </button>
+
+  <!-- 輕量狀態提示訊息框 -->
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <!-- 美照檢視燈箱 Modal -->
+  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉預覽">✕</button>
+      <div class="lightbox-media" id="lightboxMedia"></div>
+      <div class="lightbox-body">
+        <div class="badge" id="lightboxTag">拍攝參數</div>
+        <h3 id="lightboxTitle" style="font-size:1.2rem;font-weight:800;margin:0.5rem 0 0.35rem;"></h3>
+        <p id="lightboxDesc" style="font-size:0.9rem;color:var(--text-secondary);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       純原生 JavaScript 互動核心 (Vanilla JS)
+       ========================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------------
+         1. Toast 提示工具 (取代 alert)
+         ------------------------------------------------------------------------ */
+      const toastEl = document.getElementById("toastMsg");
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      /* ------------------------------------------------------------------------
+         2. 背景音樂播放控制 (BGM Toggle)
+         ------------------------------------------------------------------------ */
+      const bgmAudio = document.getElementById("bgmAudio");
+      const headerBgmBtn = document.getElementById("headerBgmBtn");
+      const headerBgmText = document.getElementById("headerBgmText");
+      const floatingBgmBtn = document.getElementById("floatingBgmBtn");
+      const floatingBgmText = document.getElementById("floatingBgmText");
+      let isPlaying = false;
+
+      function updateBgmUI(playing) {
+        isPlaying = playing;
+        if (playing) {
+          headerBgmBtn.classList.add("is-playing");
+          headerBgmText.textContent = "BGM ON";
+          floatingBgmText.textContent = "播放中 · 暫停";
+        } else {
+          headerBgmBtn.classList.remove("is-playing");
+          headerBgmText.textContent = "BGM OFF";
+          floatingBgmText.textContent = "開啟夕陽 BGM";
+        }
+      }
+
+      function toggleBgm() {
+        if (!bgmAudio) return;
+        if (isPlaying) {
+          bgmAudio.pause();
+          updateBgmUI(false);
+          showToast("🔇 已暫停背景音樂");
+        } else {
+          bgmAudio.volume = 0.65;
+          const playPromise = bgmAudio.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                updateBgmUI(true);
+                showToast("🎵 夕陽城市背景音樂已開啟");
+              })
+              .catch(() => {
+                updateBgmUI(false);
+                showToast("⚠️ 瀏覽器限制或音訊載入中，請再點擊一次播放");
+              });
+          }
+        }
+      }
+
+      headerBgmBtn.addEventListener("click", toggleBgm);
+      floatingBgmBtn.addEventListener("click", toggleBgm);
+
+      bgmAudio.addEventListener("error", () => {
+        updateBgmUI(false);
+        showToast("⚠️ 音訊串流暫時無法連線，請稍後再試");
+      });
+
+      /* ------------------------------------------------------------------------
+         3. 導覽列捲動效果與手機選單收合
+         ------------------------------------------------------------------------ */
+      const siteHeader = document.getElementById("siteHeader");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 30) {
+          siteHeader.classList.add("scrolled");
+        } else {
+          siteHeader.classList.remove("scrolled");
+        }
+      }, { passive: true });
+
+      mobileMenuBtn.addEventListener("click", () => {
+        const opened = mobileDrawer.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(opened));
+        mobileMenuBtn.textContent = opened ? "✕" : "☰";
+      });
+
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+          mobileMenuBtn.textContent = "☰";
+        });
+      });
+
+      /* ------------------------------------------------------------------------
+         4. 新手公路車尺寸速算器與人身部品勾選
+         ------------------------------------------------------------------------ */
+      const heightInput = document.getElementById("riderHeight");
+      const inseamInput = document.getElementById("riderInseam");
+      const budgetSelect = document.getElementById("bikeBudget");
+      const frameSizeOutput = document.getElementById("frameSizeOutput");
+      const saddleHeightOutput = document.getElementById("saddleHeightOutput");
+      const budgetAdviceOutput = document.getElementById("budgetAdviceOutput");
+
+      function calculateBikeFit() {
+        const h = Math.max(140, Math.min(205, Number(heightInput.value) || 168));
+        const customInseam = Number(inseamInput.value);
+        const inseam = customInseam >= 60 && customInseam <= 105 ? customInseam : Math.round(h * 0.455 * 10) / 10;
+        const saddleHeight = (inseam * 0.883).toFixed(1);
+
+        let frameLabel = "S 號（51 - 52 cm）";
+        if (h < 158) frameLabel = "XXS 號（44 - 46 cm）";
+        else if (h < 165) frameLabel = "XS 號（47 - 49 cm）";
+        else if (h < 173) frameLabel = "S 號（50 - 52 cm）";
+        else if (h < 180) frameLabel = "M 號（53 - 54 cm）";
+        else if (h < 187) frameLabel = "L 號（55 - 56 cm）";
+        else frameLabel = "XL 號（57 - 58 cm）";
+
+        frameSizeOutput.textContent = frameLabel;
+        saddleHeightOutput.textContent = `建議座墊高度（BB中心至座墊頂）：約 ${saddleHeight} cm（依跨高 ${inseam} cm 估算）`;
+
+        const budget = budgetSelect.value;
+        if (budget === "entry") {
+          budgetAdviceOutput.innerHTML = "💡 <strong>配置建議：</strong>鎖定一線品牌鋁合金入門車（Claris / Sora 套件），預留 3,500 元購入安全帽與前後燈，輕鬆無痛開啟河濱第一哩路！";
+        } else if (budget === "sweet") {
+          budgetAdviceOutput.innerHTML = "💡 <strong>配置建議：</strong>最推薦的黃金區間！可入手鋁合金碟煞＋Tiagra 或 105 套件，並預留 5,000 元選購高密度墊片車褲與眼鏡。";
+        } else {
+          budgetAdviceOutput.innerHTML = "💡 <strong>配置建議：</strong>可直接鎖定碳纖維耐力型或全能型碟煞成車（Shimano 105 24速），建議同步安排基礎 Bike Fitting 調整把立與座墊。";
+        }
+      }
+
+      heightInput.addEventListener("input", calculateBikeFit);
+      inseamInput.addEventListener("input", calculateBikeFit);
+      budgetSelect.addEventListener("change", calculateBikeFit);
+      calculateBikeFit();
+
+      // 人身部品勾選清單
+      const gearItems = [
+        "MIPS 認證安全帽",
+        "高密度墊片車褲",
+        "高流明前後警示燈",
+        "運動防風太陽眼鏡",
+        "半指吸震單車手套",
+        "水壺架＋運動水壺",
+        "隨車打氣筒與備胎",
+        "簡易內六角工具組"
+      ];
+      const gearChecklistEl = document.getElementById("gearChecklist");
+
+      gearItems.forEach((name, idx) => {
+        const div = document.createElement("div");
+        div.className = idx < 3 ? "gear-item checked" : "gear-item";
+        div.innerHTML = `<span class="gear-checkbox">${idx < 3 ? "✓" : ""}</span><span>${name}</span>`;
+        div.addEventListener("click", () => {
+          const isChecked = div.classList.toggle("checked");
+          div.querySelector(".gear-checkbox").textContent = isChecked ? "✓" : "";
+        });
+        gearChecklistEl.appendChild(div);
+      });
+
+      /* ------------------------------------------------------------------------
+         5. 精選騎車路線與即時篩選
+         ------------------------------------------------------------------------ */
+      const routesData = [
+        {
+          title: "大台北河濱夕陽黃金線（大稻埕 ⇄ 淡水）",
+          category: "riverside",
+          categoryLabel: "🌅 休閒河濱",
+          distance: "42 km",
+          elevation: "85 m",
+          stars: "★☆☆☆☆",
+          desc: "全程專用自行車道無紅綠燈干擾，傍晚 4 點出發剛好在關渡大橋與淡水河畔迎接滿天橘紅夕陽。",
+          tip: "補給提醒：關渡宮與淡水老街補給超方便，假日午後逆風較強建議去程保留體力。"
+        },
+        {
+          title: "台北經典爬坡殿堂：楓林橋 → 風櫃嘴",
+          category: "climb",
+          categoryLabel: "⛰️ 進階爬坡",
+          distance: "13 km",
+          elevation: "540 m",
+          stars: "★★★★☆",
+          desc: "北台灣車友必朝聖的「新手畢業考」！平均坡度約 6.5%，沿途林蔭涼爽，登頂涼亭可遠眺群山與市景。",
+          tip: "補給提醒：楓林橋起點前先補滿水，下坡路段彎道多請保持點煞控制車速。"
+        },
+        {
+          title: "日月潭環湖經典路線（CNN 全球最美車道）",
+          category: "scenic",
+          categoryLabel: "🌿 風景環線",
+          distance: "30 km",
+          elevation: "390 m",
+          stars: "★★☆☆☆",
+          desc: "湖光山色搭配水上自行車道與向山遊客中心建築美學，起伏溫和兼具景觀與運動成就感。",
+          tip: "補給提醒：建議清晨 6:30 起騎避開遊覽車尖峰，伊達邵碼頭有豐富在地美食補給。"
+        },
+        {
+          title: "台中潭雅神綠園道（S 彎林蔭大道）",
+          category: "riverside",
+          categoryLabel: "🌅 休閒河濱",
+          distance: "28 km",
+          elevation: "110 m",
+          stars: "★☆☆☆☆",
+          desc: "由舊鐵道改建的綠色隧道，坡度極緩、路面平整，著名的 S 型彎道與波浪車道非常適合親子與純新手練車。",
+          tip: "補給提醒：沿線設有多處休憩涼亭與飲水機，夏季綠蔭遮蔽率高達 80%。"
+        },
+        {
+          title: "高雄愛河之心 → 西子灣海風夕陽線",
+          category: "scenic",
+          categoryLabel: "🌿 風景環線",
+          distance: "24 km",
+          elevation: "65 m",
+          stars: "★☆☆☆☆",
+          desc: "串聯都市綠廊、駁二藝術特區與哈瑪星海港風光，吹著海風看大船入港與夕陽落入海平線。",
+          tip: "補給提醒：駁二與西子灣周邊咖啡廳林立，非常適合來場「Coffee Ride 咖啡約騎」。"
+        },
+        {
+          title: "桃園羅馬公路經典挑戰（關西 ⇄ 復興）",
+          category: "climb",
+          categoryLabel: "⛰️ 進階爬坡",
+          distance: "58 km",
+          elevation: "1,120 m",
+          stars: "★★★★★",
+          desc: "連綿丘陵與山谷溪流交織的耐力考驗，適合已經完成 50K 平路、想進階長距離丘陵配速的車友。",
+          tip: "補給提醒：沿線超商距離較遠，務必攜帶兩壺水與 2～3 條能量膠定時補充。"
+        }
+      ];
+
+      const routesGrid = document.getElementById("routesGrid");
+      const filterBtns = document.querySelectorAll(".filter-btn");
+
+      function renderRoutes(filterType) {
+        routesGrid.innerHTML = "";
+        const filtered = filterType === "all" ? routesData : routesData.filter((r) => r.category === filterType);
+
+        filtered.forEach((route) => {
+          const card = document.createElement("article");
+          card.className = "route-card";
+          card.innerHTML = `
+            <div>
+              <div class="route-top">
+                <span class="badge">${route.categoryLabel}</span>
+                <span style="font-size:0.82rem;color:#F59E0B;font-weight:700;">難度 ${route.stars}</span>
+              </div>
+              <h3 class="card-title">${route.title}</h3>
+              <p style="font-size:0.9rem;color:var(--text-secondary);">${route.desc}</p>
+            </div>
+            <div>
+              <div class="route-stats">
+                <div><div class="route-stat-val">${route.distance}</div><div class="route-stat-lbl">往返/單程距離</div></div>
+                <div><div class="route-stat-val">${route.elevation}</div><div class="route-stat-lbl">總爬升高度</div></div>
+                <div><div class="route-stat-val" style="color:var(--accent-pink);">推薦</div><div class="route-stat-lbl">JOJO 實騎認證</div></div>
+              </div>
+              <div class="route-tip">💡 ${route.tip}</div>
+              <button type="button" class="route-book-btn" data-route-title="${route.title}">🤝 預約這條路線約騎</button>
+            </div>
+          `;
+          routesGrid.appendChild(card);
+        });
+
+        routesGrid.querySelectorAll(".route-book-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openRideModalWithRoute(btn.dataset.routeTitle);
+          });
+        });
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderRoutes(btn.dataset.filter);
+        });
+      });
+      renderRoutes("all");
+
+      /* ------------------------------------------------------------------------
+         5.5 一周天氣與戶外運動指數 (Open-Meteo API + 離線備援機制)
+         ------------------------------------------------------------------------ */
+      const weatherRegions = [
+        { id: "sanchong", name: "新北三重／大台北河濱", lat: 25.0615, lon: 121.4881, baseMax: 23, baseMin: 17 },
+        { id: "yangmingshan", name: "台北陽明山／風櫃嘴", lat: 25.1367, lon: 121.5889, baseMax: 19, baseMin: 13 },
+        { id: "daxi", name: "桃園大溪／羅馬公路", lat: 24.8806, lon: 121.2869, baseMax: 22, baseMin: 16 },
+        { id: "taichung", name: "台中高美／望高寮", lat: 24.3119, lon: 120.5496, baseMax: 25, baseMin: 18 },
+        { id: "baguashan", name: "彰化八卦山／139縣道", lat: 24.0758, lon: 120.5567, baseMax: 26, baseMin: 18 },
+        { id: "kaohsiung", name: "高雄西子灣／澄清湖", lat: 22.6258, lon: 120.2655, baseMax: 28, baseMin: 21 }
+      ];
+
+      let selectedRegion = weatherRegions[0];
+      const weatherRegionPills = document.getElementById("weatherRegionPills");
+      const weatherGrid = document.getElementById("weatherGrid");
+      const weatherSourceNote = document.getElementById("weatherSourceNote");
+      const weatherRefreshBtn = document.getElementById("weatherRefreshBtn");
+      const heroWeatherBtn = document.getElementById("heroWeatherBtn");
+
+      function mapWeatherCode(code) {
+        if (code === 0) return { icon: "☀️", text: "晴朗無雲" };
+        if (code === 1 || code === 2) return { icon: "🌤️", text: "晴時多雲" };
+        if (code === 3) return { icon: "☁️", text: "多雲時陰" };
+        if (code === 45 || code === 48) return { icon: "🌫️", text: "晨霧能見度低" };
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { icon: "🌧️", text: "陣雨濕滑" };
+        if (code >= 95) return { icon: "⛈️", text: "雷陣雨警報" };
+        return { icon: "⛅", text: "多雲微風" };
+      }
+
+      function evaluateSportSuitability(rainProb, windSpeed, maxTemp) {
+        if (rainProb >= 55) {
+          return {
+            cls: "w-sport-indoor",
+            label: "🏋️ 建議室內重訓（路面易濕滑）"
+          };
+        }
+        if (windSpeed >= 28) {
+          return {
+            cls: "w-sport-windy",
+            label: "🌬️ 注意側風陣風（建議低框輪／路跑）"
+          };
+        }
+        if (maxTemp >= 32) {
+          return {
+            cls: "w-sport-windy",
+            label: "☀️ 晨騎夜跑佳（日間注意防曬補水）"
+          };
+        }
+        return {
+          cls: "w-sport-great",
+          label: "🚴 極佳破風日（騎車路跑首選）"
+        };
+      }
+
+      function buildFallbackForecast(region) {
+        const weekNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+        const patterns = [
+          { code: 1, rain: 15, wind: 16, dMax: 0, dMin: 0 },
+          { code: 0, rain: 10, wind: 14, dMax: 1, dMin: 0 },
+          { code: 2, rain: 20, wind: 22, dMax: 0, dMin: -1 },
+          { code: 3, rain: 35, wind: 29, dMax: -1, dMin: -1 },
+          { code: 61, rain: 65, wind: 25, dMax: -2, dMin: 0 },
+          { code: 1, rain: 15, wind: 18, dMax: 0, dMin: -1 },
+          { code: 0, rain: 10, wind: 15, dMax: 2, dMin: 1 }
+        ];
+        const today = new Date();
+        return patterns.map((p, idx) => {
+          const d = new Date(today);
+          d.setDate(today.getDate() + idx);
+          const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+          const dayLabel = idx === 0 ? "今天" : weekNames[d.getDay()];
+          return {
+            isToday: idx === 0,
+            dayLabel,
+            dateStr,
+            code: p.code,
+            maxTemp: region.baseMax + p.dMax,
+            minTemp: region.baseMin + p.dMin,
+            rainProb: p.rain,
+            windSpeed: p.wind
+          };
+        });
+      }
+
+      function renderWeatherCards(daysList, isLive) {
+        weatherGrid.innerHTML = "";
+        weatherSourceNote.textContent = isLive
+          ? `📍 ${selectedRegion.name} · Open-Meteo 即時預報`
+          : `📍 ${selectedRegion.name} · 離線氣象參考模式`;
+
+        daysList.forEach((day) => {
+          const info = mapWeatherCode(day.code);
+          const advice = evaluateSportSuitability(day.rainProb, day.windSpeed, day.maxTemp);
+          const card = document.createElement("article");
+          card.className = day.isToday ? "weather-day-card is-today" : "weather-day-card";
+          card.innerHTML = `
+            <div>
+              <div class="w-day-head">
+                <span class="w-day-name">${day.dayLabel}</span>
+                <span class="w-day-date">${day.dateStr}</span>
+              </div>
+              <div class="w-icon-row">
+                <span class="w-emoji" aria-hidden="true">${info.icon}</span>
+                <div class="w-temp">
+                  <div class="w-temp-max">${Math.round(day.maxTemp)}°C</div>
+                  <div class="w-temp-min">${Math.round(day.minTemp)}°C</div>
+                </div>
+              </div>
+              <div class="w-desc">${info.text}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+              <div class="w-metrics">
+                <span>💧 降雨 ${day.rainProb}%</span>
+                <span>💨 ${Math.round(day.windSpeed)} km/h</span>
+              </div>
+              <div class="w-sport-tag ${advice.cls}">${advice.label}</div>
+            </div>
+          `;
+          weatherGrid.appendChild(card);
+        });
+      }
+
+      async function loadRegionWeather(region, notifyUser) {
+        selectedRegion = region;
+        document.querySelectorAll(".region-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.regionId === region.id);
+        });
+
+        weatherSourceNote.textContent = `⏳ 正在取得「${region.name}」一週預報...`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${region.lat}&longitude=${region.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTaipei`;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) throw new Error("Weather API HTTP error");
+          const data = await res.json();
+          if (!data || !data.daily || !Array.isArray(data.daily.time)) {
+            throw new Error("Invalid weather payload");
+          }
+
+          const weekNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+          const parsedDays = data.daily.time.slice(0, 7).map((isoDate, idx) => {
+            const parts = isoDate.split("-");
+            const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return {
+              isToday: idx === 0,
+              dayLabel: idx === 0 ? "今天" : weekNames[dateObj.getDay()],
+              dateStr: `${Number(parts[1])}/${Number(parts[2])}`,
+              code: data.daily.weather_code[idx],
+              maxTemp: data.daily.temperature_2m_max[idx],
+              minTemp: data.daily.temperature_2m_min[idx],
+              rainProb: data.daily.precipitation_probability_max[idx] ?? 10,
+              windSpeed: data.daily.wind_speed_10m_max[idx] ?? 15
+            };
+          });
+
+          renderWeatherCards(parsedDays, true);
+          if (notifyUser) showToast(`🌤️ 已更新「${region.name}」最新一週天氣`);
+        } catch (_err) {
+          const fallbackDays = buildFallbackForecast(region);
+          renderWeatherCards(fallbackDays, false);
+          if (notifyUser) showToast(`🌤️ 已切換至「${region.name}」參考一週預報`);
+        }
+      }
+
+      weatherRegions.forEach((region, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === 0 ? "region-pill active" : "region-pill";
+        btn.dataset.regionId = region.id;
+        btn.textContent = region.name;
+        btn.addEventListener("click", () => loadRegionWeather(region, true));
+        weatherRegionPills.appendChild(btn);
+      });
+
+      weatherRefreshBtn.addEventListener("click", () => loadRegionWeather(selectedRegion, true));
+      if (heroWeatherBtn) {
+        heroWeatherBtn.addEventListener("click", () => {
+          showToast(`🌤️ 目前顯示「${selectedRegion.name}」一週運動天氣`);
+        });
+      }
+      loadRegionWeather(selectedRegion, false);
+
+      /* ------------------------------------------------------------------------
+         6. 運動美照分享與原生燈箱 (Photo Gallery & Lightbox)
+         ------------------------------------------------------------------------ */
+      const galleryItems = [
+        {
+          title: "夕陽城市主理人定裝照",
+          meta: "黃金時刻逆光 · 85mm 人像壓縮感",
+          desc: "日落前 30 分鐘的側逆光能為髮絲與輪廓鑲上暖金色邊緣光，搭配深色背景能讓亮桃粉與白字視覺瞬間跳出來！",
+          type: "img",
+          src: "https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/80b7f803-ef8f-4e35-9310-1121abe10fa7/4tykt00czfg.png"
+        },
+        {
+          title: "河濱大橋剪影與追焦速度感",
+          meta: "低角度仰拍 · 快門 1/60s 動態追焦",
+          desc: "把手機或相機放低至膝蓋高度仰拍，不僅能讓腿部線條與車架幾何更修長，還能將斜張橋與晚霞完整收進畫面。",
+          type: "svg",
+          svg: `<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#28163B"/><stop offset="55%" stop-color="#B83B5E"/><stop offset="100%" stop-color="#FF9A3C"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="500" fill="url(#g1)"/>
+            <circle cx="280" cy="165" r="68" fill="#FFE6B8" opacity="0.88"/>
+            <path d="M0,340 Q200,270 400,330 L400,500 L0,500 Z" fill="#12151E"/>
+            <line x1="90" y1="110" x2="30" y2="330" stroke="#FF2A85" stroke-width="3" opacity="0.6"/>
+            <line x1="90" y1="110" x2="170" y2="315" stroke="#FF2A85" stroke-width="3" opacity="0.6"/>
+            <circle cx="165" cy="345" r="32" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+            <circle cx="265" cy="345" r="32" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+            <path d="M165,345 L205,295 L250,295 L265,345 M205,295 L222,345 L165,345" fill="none" stroke="#FF2A85" stroke-width="5"/>
+            <text x="24" y="455" fill="#FFFFFF" font-size="16" font-weight="bold">GOLDEN HOUR RIDE</text>
+          </svg>`
+        },
+        {
+          title: "晨間海風路跑：節奏與呼吸",
+          meta: "三分法構圖 · 地平線置於下 1/3",
+          desc: "清晨 6 點的藍色調與第一道粉橘曙光最適合拍攝路跑背影，將跑者放在畫面右側三分線，留出前方延伸的跑道空間。",
+          type: "svg",
+          svg: `<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0F172A"/><stop offset="60%" stop-color="#3B2667"/><stop offset="100%" stop-color="#FF2A85"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="500" fill="url(#g2)"/>
+            <rect y="330" width="400" height="170" fill="#0D0F14"/>
+            <line x1="0" y1="365" x2="400" y2="365" stroke="#FF2A85" stroke-width="3" stroke-dasharray="18 10"/>
+            <circle cx="245" cy="230" r="16" fill="#FFFFFF"/>
+            <path d="M245,250 L235,295 L210,335 M235,295 L265,328 M240,262 L272,278 M240,262 L212,282" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <text x="24" y="455" fill="#FFFFFF" font-size="16" font-weight="bold">MORNING TEMPO RUN</text>
+          </svg>`
+        },
+        {
+          title: "Coffee Ride 單車靠牆美學",
+          meta: "平視對稱構圖 · 踏板水平 3 點鐘方向",
+          desc: "拍愛車獨照的黃金法則：大盤鏈條朝外、前輪擺正、氣嘴朝下、踏板保持水平，背景乾淨就能拍出雜誌封面質感！",
+          type: "svg",
+          svg: `<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="500" fill="#181D29"/>
+            <rect x="30" y="40" width="340" height="420" fill="none" stroke="#FF2A85" stroke-width="2" opacity="0.5"/>
+            <circle cx="130" cy="300" r="46" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+            <circle cx="270" cy="300" r="46" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+            <path d="M130,300 L185,235 L252,235 L270,300 M185,235 L205,300 L130,300" fill="none" stroke="#FF2A85" stroke-width="6"/>
+            <circle cx="205" cy="300" r="12" fill="#FF6B35"/>
+            <text x="55" y="110" fill="#FF2A85" font-size="14" font-weight="bold" letter-spacing="3">COFFEE RIDE CLUB</text>
+            <text x="55" y="425" fill="#FFFFFF" font-size="16" font-weight="bold">PRO BIKE SHOT TIPS</text>
+          </svg>`
+        }
+      ];
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      const lightboxModal = document.getElementById("lightboxModal");
+      const lightboxMedia = document.getElementById("lightboxMedia");
+      const lightboxTag = document.getElementById("lightboxTag");
+      const lightboxTitle = document.getElementById("lightboxTitle");
+      const lightboxDesc = document.getElementById("lightboxDesc");
+      const lightboxClose = document.getElementById("lightboxClose");
+
+      galleryItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "photo-card";
+        const mediaHtml = item.type === "img"
+          ? `<img src="${item.src}" alt="${item.title}" onerror="this.onerror=null;this.src='https://placehold.co/400x500/151923/FF2A85?text=JOJO+PHOTO';" />`
+          : item.svg;
+
+        card.innerHTML = `
+          <div class="photo-visual">${mediaHtml}</div>
+          <div class="photo-caption">
+            <div class="photo-title">${item.title}</div>
+            <div class="photo-meta">${item.meta}</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          lightboxMedia.innerHTML = mediaHtml;
+          lightboxTag.textContent = item.meta;
+          lightboxTitle.textContent = item.title;
+          lightboxDesc.textContent = item.desc;
+          lightboxModal.classList.add("open");
+        });
+
+        galleryGrid.appendChild(card);
+      });
+
+      function closeLightbox() {
+        lightboxModal.classList.remove("open");
+      }
+      lightboxClose.addEventListener("click", closeLightbox);
+      lightboxModal.addEventListener("click", (e) => {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+
+      /* ------------------------------------------------------------------------
+         7. 路跑配速與完賽時間換算器
+         ------------------------------------------------------------------------ */
+      const runDistance = document.getElementById("runDistance");
+      const paceMin = document.getElementById("paceMin");
+      const paceSec = document.getElementById("paceSec");
+      const finishTimeOutput = document.getElementById("finishTimeOutput");
+      const avgSpeedOutput = document.getElementById("avgSpeedOutput");
+
+      function calculatePace() {
+        const dist = parseFloat(runDistance.value) || 10;
+        const mins = Math.max(1, Math.min(20, parseInt(paceMin.value, 10) || 6));
+        const secs = Math.max(0, Math.min(59, parseInt(paceSec.value, 10) || 0));
+        const paceSecondsPerKm = mins * 60 + secs;
+
+        const totalSeconds = Math.round(dist * paceSecondsPerKm);
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+
+        const pad = (n) => String(n).padStart(2, "0");
+        finishTimeOutput.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+        const speedKmh = (3600 / paceSecondsPerKm).toFixed(1);
+        avgSpeedOutput.textContent = `${speedKmh} km/h`;
+      }
+
+      runDistance.addEventListener("change", calculatePace);
+      paceMin.addEventListener("input", calculatePace);
+      paceSec.addEventListener("input", calculatePace);
+      calculatePace();
+
+      /* ------------------------------------------------------------------------
+         8. 新手阻力訓練一週菜單切換、打卡進度與休息計時器
+         ------------------------------------------------------------------------ */
+      const workoutPlans = {
+        day1: [
+          { name: "高腳杯深蹲 (Goblet Squat)", reps: "4 組 × 10-12 下 · 休 90 秒", cue: "雙手抱啞鈴於胸前，吸氣下蹲至大腿平行地面，膝蓋對齊腳尖，臀部發力站起。" },
+          { name: "羅馬尼亞硬舉 (RDL)", reps: "3 組 × 10-12 下 · 休 90 秒", cue: "保持背部打直、微彎膝蓋，髖關節向後推至大腿後側有明顯拉伸感再推回。" },
+          { name: "保加利亞分腿蹲 (Split Squat)", reps: "3 組 × 每腳 8-10 下 · 休 60 秒", cue: "模擬單腳踩踏與跑步落地發力，軀幹微前傾，前腳掌全腳掌穩定踩實地面。" },
+          { name: "站姿提踵 (Calf Raise)", reps: "3 組 × 15 下 · 休 60 秒", cue: "強化小腿與阿基里斯腱彈性，頂峰收縮停頓 1 秒，下放控制 2 秒。" }
+        ],
+        day2: [
+          { name: "啞鈴上斜臥推 (Incline DB Press)", reps: "4 組 × 10-12 下 · 休 90 秒", cue: "肩胛骨後收貼緊椅背，手肘與軀幹呈約 45 度角推起，強化胸肌與前三角。" },
+          { name: "單手啞鈴划船 (One-Arm Row)", reps: "4 組 × 每邊 10-12 下 · 休 60 秒", cue: "改善長途騎公路車低頭握把的圓肩代償，手肘向後上方拉向腰際。" },
+          { name: "坐姿啞鈴肩推 (Shoulder Press)", reps: "3 組 × 10 下 · 休 60 秒", cue: "核心收緊避免下背過度反弓，穩定推舉強化上肢支撐力。" },
+          { name: "俯身反向飛鳥 (Rear Delt Fly)", reps: "3 組 × 12-15 下 · 休 60 秒", cue: "針對後三角與上背小肌群，讓騎乘與跑步時的呼吸胸廓更開展。" }
+        ],
+        day3: [
+          { name: "死蟲式核心抗伸展 (Dead Bug)", reps: "3 組 × 每邊 10 下 · 休 60 秒", cue: "下背全程緊貼瑜珈墊不留空隙，對側手腳緩慢延伸並吐氣，建立強大核心穩定。" },
+          { name: "側棒式抬臀 (Side Plank)", reps: "3 組 × 每邊 30-40 秒 · 休 60 秒", cue: "強化臀中肌與腹斜肌，防止跑步與踩踏時骨盆左右晃動掉能量。" },
+          { name: "農夫走路 (Farmer's Walk)", reps: "3 組 × 30 公尺 · 休 60 秒", cue: "雙手提重物挺胸快走，訓練握力、斜方肌與全身動態抗旋轉穩定性。" },
+          { name: "單腳硬舉平衡 (Single-Leg RDL)", reps: "3 組 × 每腳 8 下 · 休 60 秒", cue: "提升踝關節與髖關節本體感覺，大幅降低越野與路跑扭傷風險。" }
+        ]
+      };
+
+      let currentDay = "day1";
+      const completedMap = {
+        day1: new Set(),
+        day2: new Set(),
+        day3: new Set()
+      };
+
+      const workoutTabs = document.querySelectorAll(".workout-tab");
+      const exerciseListEl = document.getElementById("exerciseList");
+      const workoutProgressText = document.getElementById("workoutProgressText");
+      const workoutProgressFill = document.getElementById("workoutProgressFill");
+
+      function updateWorkoutProgress() {
+        const total = workoutPlans[currentDay].length;
+        const doneCount = completedMap[currentDay].size;
+        const pct = Math.round((doneCount / total) * 100);
+        workoutProgressText.textContent = `${doneCount} / ${total} 完成 (${pct}%)`;
+        workoutProgressFill.style.width = `${pct}%`;
+      }
+
+      function renderWorkoutDay(dayKey) {
+        currentDay = dayKey;
+        exerciseListEl.innerHTML = "";
+        const list = workoutPlans[dayKey];
+
+        list.forEach((ex, index) => {
+          const isDone = completedMap[dayKey].has(index);
+          const card = document.createElement("div");
+          card.className = isDone ? "exercise-card done" : "exercise-card";
+          card.innerHTML = `
+            <div class="exercise-check">${isDone ? "✓" : ""}</div>
+            <div class="exercise-info">
+              <div class="exercise-head">
+                <span class="exercise-name">${ex.name}</span>
+                <span class="exercise-reps">${ex.reps}</span>
+              </div>
+              <p class="exercise-cue">${ex.cue}</p>
+            </div>
+          `;
+
+          card.addEventListener("click", () => {
+            if (completedMap[dayKey].has(index)) {
+              completedMap[dayKey].delete(index);
+            } else {
+              completedMap[dayKey].add(index);
+              if (completedMap[dayKey].size === list.length) {
+                showToast("🎉 太強了！今日訓練菜單全數打卡完成！");
+              }
+            }
+            renderWorkoutDay(dayKey);
+          });
+
+          exerciseListEl.appendChild(card);
+        });
+
+        updateWorkoutProgress();
+      }
+
+      workoutTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          workoutTabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          renderWorkoutDay(tab.dataset.day);
+        });
+      });
+      renderWorkoutDay("day1");
+
+      // 原生組間休息倒數計時器
+      const restTimerDisplay = document.getElementById("restTimerDisplay");
+      const timerBtns = document.querySelectorAll(".timer-btn[data-seconds]");
+      const timerResetBtn = document.getElementById("timerResetBtn");
+      let timerInterval = null;
+      let remainingSeconds = 60;
+
+      function formatSeconds(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function startRestTimer(seconds) {
+        clearInterval(timerInterval);
+        remainingSeconds = seconds;
+        restTimerDisplay.textContent = formatSeconds(remainingSeconds);
+        showToast(`⏱️ 開始組間休息倒數 ${seconds} 秒`);
+
+        timerInterval = setInterval(() => {
+          remainingSeconds -= 1;
+          if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            restTimerDisplay.textContent = "00:00";
+            showToast("🔔 休息結束！準備開始下一組訓練！");
+          } else {
+            restTimerDisplay.textContent = formatSeconds(remainingSeconds);
+          }
+        }, 1000);
+      }
+
+      timerBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          startRestTimer(parseInt(btn.dataset.seconds, 10));
+        });
+      });
+
+      timerResetBtn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        remainingSeconds = 60;
+        restTimerDisplay.textContent = "01:00";
+      });
+
+      /* ------------------------------------------------------------------------
+         9. 約騎聯絡互動表單、快速彈窗與 Google 試算表同步
+         ------------------------------------------------------------------------ */
+      const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxPE9XbgtJq47_qYcnZ_VtJn8KUC2n_K47HlW0cXbt03W7jbqr9rSdsfhYUAX7_g0ZDQ/exec";
+      const RIDE_STORAGE_KEY = "jojo_group_ride_records_v1";
+      const rideModal = document.getElementById("rideModal");
+      const rideModalClose = document.getElementById("rideModalClose");
+      const heroOpenRideModalBtn = document.getElementById("heroOpenRideModalBtn");
+      const quickRideForm = document.getElementById("quickRideForm");
+      const qRideRoute = document.getElementById("qRideRoute");
+      const qRideDate = document.getElementById("qRideDate");
+      const qRideSubmitBtn = document.getElementById("qRideSubmitBtn");
+
+      const rideContactForm = document.getElementById("rideContactForm");
+      const rideSubmitBtn = document.getElementById("rideSubmitBtn");
+      const rideNameInput = document.getElementById("rideName");
+      const rideChannelSelect = document.getElementById("rideChannel");
+      const rideHandleInput = document.getElementById("rideContactHandle");
+      const rideActivityInput = document.getElementById("rideActivity");
+      const rideRouteSelect = document.getElementById("rideRouteSelect");
+      const rideLevelSelect = document.getElementById("rideLevel");
+      const rideDateInput = document.getElementById("rideDate");
+      const rideTimeSlotSelect = document.getElementById("rideTimeSlot");
+      const rideNoteInput = document.getElementById("rideNote");
+      const rideResetFormBtn = document.getElementById("rideResetFormBtn");
+
+      const rideRecordsBox = document.getElementById("rideRecordsBox");
+      const rideRecordsList = document.getElementById("rideRecordsList");
+      const clearAllRideRecordsBtn = document.getElementById("clearAllRideRecordsBtn");
+
+      function generateTicketId() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const rand = String(Math.floor(100 + Math.random() * 900));
+        return `JOJO-${y}${m}${d}-${rand}`;
+      }
+
+      async function sendRecordToGoogleSheets(rec) {
+        const payload = {
+          ticketId: rec.ticketId,
+          nickname: rec.name,
+          contactType: rec.channel,
+          contactValue: rec.handle,
+          activityType: rec.activity,
+          route: rec.route,
+          timeSlot: `${rec.date} ${rec.timeSlot}`,
+          notes: `程度：${rec.level}${rec.note ? "｜備註：" + rec.note : ""}`
+        };
+
+        try {
+          const response = await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const text = await response.text();
+          try {
+            const json = JSON.parse(text);
+            return json && json.status === "success";
+          } catch (_parseErr) {
+            return response.ok;
+          }
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      // 設定預設日期為本週六或明天
+      function getDefaultRideDateStr() {
+        const d = new Date();
+        const day = d.getDay();
+        const diffToSat = (6 - day + 7) % 7 || 7;
+        d.setDate(d.getDate() + diffToSat);
+        return d.toISOString().split("T")[0];
+      }
+      const defaultDateStr = getDefaultRideDateStr();
+      if (rideDateInput) rideDateInput.value = defaultDateStr;
+      if (qRideDate) qRideDate.value = defaultDateStr;
+
+      // 活動類型晶片切換
+      document.querySelectorAll("#rideActivityChips .activity-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#rideActivityChips .activity-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          rideActivityInput.value = chip.dataset.val;
+        });
+      });
+
+      function openRideModalWithRoute(routeTitle) {
+        if (routeTitle) {
+          Array.from(qRideRoute.options).forEach((opt) => {
+            if (opt.value.includes(routeTitle.slice(0, 6)) || routeTitle.includes(opt.value.slice(0, 6))) {
+              qRideRoute.value = opt.value;
+            }
+          });
+          Array.from(rideRouteSelect.options).forEach((opt) => {
+            if (opt.value.includes(routeTitle.slice(0, 6)) || routeTitle.includes(opt.value.slice(0, 6))) {
+              rideRouteSelect.value = opt.value;
+            }
+          });
+        }
+        rideModal.classList.add("open");
+      }
+
+      function closeRideModal() {
+        rideModal.classList.remove("open");
+      }
+
+      if (heroOpenRideModalBtn) {
+        heroOpenRideModalBtn.addEventListener("click", () => openRideModalWithRoute(""));
+      }
+      if (rideModalClose) {
+        rideModalClose.addEventListener("click", closeRideModal);
+      }
+      if (rideModal) {
+        rideModal.addEventListener("click", (e) => {
+          if (e.target === rideModal) closeRideModal();
+        });
+      }
+
+      function loadRideRecords() {
+        try {
+          const raw = localStorage.getItem(RIDE_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_e) {
+          return [];
+        }
+      }
+
+      function saveRideRecords(records) {
+        try {
+          localStorage.setItem(RIDE_STORAGE_KEY, JSON.stringify(records));
+        } catch (_e) {
+          // 忽略私密瀏覽配額限制
+        }
+      }
+
+      function copyTextToClipboard(text) {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          showToast("📋 已複製約騎邀請訊息！可直接貼到 LINE / IG 傳送");
+        } catch (_e) {
+          showToast("⚠️ 複製失敗，請手動選取文字複製");
+        }
+        document.body.removeChild(tempArea);
+      }
+
+      function formatRideSummary(rec) {
+        return [
+          `【JOJO的騎妙冒險運動誌｜約騎報名單】`,
+          rec.ticketId ? `• 報名編號：${rec.ticketId}` : "",
+          `• 稱呼：${rec.name}`,
+          `• 聯絡方式：${rec.channel} (${rec.handle})`,
+          `• 活動項目：${rec.activity}`,
+          `• 偏好路線：${rec.route}`,
+          `• 程度自評：${rec.level}`,
+          `• 希望時間：${rec.date} ${rec.timeSlot}`,
+          rec.note ? `• 備註：${rec.note}` : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function renderRideRecords() {
+        const records = loadRideRecords();
+        if (!records.length) {
+          rideRecordsBox.style.display = "none";
+          return;
+        }
+        rideRecordsBox.style.display = "block";
+        rideRecordsList.innerHTML = "";
+
+        records.forEach((rec, idx) => {
+          const syncBadge = rec.synced
+            ? `<span style="font-size:0.74rem;color:#34D399;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.35);padding:0.15rem 0.5rem;font-weight:700;">☁️ 已同步寫入 Google 試算表</span>`
+            : `<span style="font-size:0.74rem;color:#FBBF24;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);padding:0.15rem 0.5rem;font-weight:700;">📱 本機暫存（點擊可重試同步）</span>`;
+
+          const item = document.createElement("div");
+          item.className = "ride-record-item";
+          item.innerHTML = `
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <strong style="color:#FFFFFF;font-size:0.95rem;">${rec.activity}｜${rec.route}</strong>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                ${syncBadge}
+                <span style="font-size:0.78rem;color:var(--accent-pink);font-weight:700;">${rec.ticketId || ""} · ${rec.date}</span>
+              </div>
+            </div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">
+              報名人：${rec.name}（${rec.channel}：${rec.handle}）｜程度：${rec.level}
+            </div>
+            <div class="ride-record-actions">
+              <button type="button" class="mini-action-btn" data-copy-idx="${idx}">📋 一鍵複製約騎訊息</button>
+              ${!rec.synced ? `<button type="button" class="mini-action-btn" data-sync-idx="${idx}">☁️ 重新同步試算表</button>` : ""}
+              <button type="button" class="mini-action-btn" data-del-idx="${idx}">刪除</button>
+            </div>
+          `;
+          rideRecordsList.appendChild(item);
+        });
+
+        rideRecordsList.querySelectorAll("[data-copy-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const list = loadRideRecords();
+            const target = list[Number(btn.dataset.copyIdx)];
+            if (target) copyTextToClipboard(formatRideSummary(target));
+          });
+        });
+
+        rideRecordsList.querySelectorAll("[data-sync-idx]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const idx = Number(btn.dataset.syncIdx);
+            const list = loadRideRecords();
+            const target = list[idx];
+            if (!target) return;
+            btn.disabled = true;
+            btn.textContent = "同步中...";
+            const ok = await sendRecordToGoogleSheets(target);
+            if (ok) {
+              list[idx].synced = true;
+              saveRideRecords(list);
+              renderRideRecords();
+              showToast("☁️ 已成功補同步寫入 Google 試算表！");
+            } else {
+              btn.disabled = false;
+              btn.textContent = "☁️ 重新同步試算表";
+              showToast("⚠️ 連線逾時，請稍後再試或先複製訊息傳送");
+            }
+          });
+        });
+
+        rideRecordsList.querySelectorAll("[data-del-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const list = loadRideRecords();
+            list.splice(Number(btn.dataset.delIdx), 1);
+            saveRideRecords(list);
+            renderRideRecords();
+            showToast("🗑️ 已刪除該筆約騎紀錄");
+          });
+        });
+      }
+
+      // 主表單送出驗證並寫入 Google 試算表
+      rideContactForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errName = document.getElementById("errRideName");
+        const errHandle = document.getElementById("errRideHandle");
+        const errDate = document.getElementById("errRideDate");
+
+        errName.textContent = "";
+        errHandle.textContent = "";
+        errDate.textContent = "";
+        rideNameInput.classList.remove("input-error");
+        rideHandleInput.classList.remove("input-error");
+        rideDateInput.classList.remove("input-error");
+
+        let valid = true;
+        if (!rideNameInput.value.trim()) {
+          errName.textContent = "請輸入你的稱呼或暱稱";
+          rideNameInput.classList.add("input-error");
+          valid = false;
+        }
+        if (!rideHandleInput.value.trim()) {
+          errHandle.textContent = "請填寫 LINE ID、IG 帳號或 Email 方便回覆";
+          rideHandleInput.classList.add("input-error");
+          valid = false;
+        }
+        if (!rideDateInput.value) {
+          errDate.textContent = "請選擇希望約騎的日期";
+          rideDateInput.classList.add("input-error");
+          valid = false;
+        }
+
+        if (!valid) {
+          showToast("⚠️ 請先補齊標示 * 的必填欄位");
+          return;
+        }
+
+        const originalBtnText = rideSubmitBtn.textContent;
+        rideSubmitBtn.disabled = true;
+        rideSubmitBtn.textContent = "⏳ 傳送至 Google 試算表中...";
+
+        const newRecord = {
+          ticketId: generateTicketId(),
+          name: rideNameInput.value.trim(),
+          channel: rideChannelSelect.value,
+          handle: rideHandleInput.value.trim(),
+          activity: rideActivityInput.value,
+          route: rideRouteSelect.value,
+          level: rideLevelSelect.value,
+          date: rideDateInput.value,
+          timeSlot: rideTimeSlotSelect.value,
+          note: rideNoteInput.value.trim(),
+          synced: false
+        };
+
+        const isSynced = await sendRecordToGoogleSheets(newRecord);
+        newRecord.synced = isSynced;
+
+        const records = loadRideRecords();
+        records.unshift(newRecord);
+        saveRideRecords(records);
+        renderRideRecords();
+
+        rideSubmitBtn.disabled = false;
+        rideSubmitBtn.textContent = originalBtnText;
+
+        if (isSynced) {
+          showToast(`☁️ 報名成功（${newRecord.ticketId}）！已寫入 Google 試算表`);
+        } else {
+          showToast("⚠️ 已儲存於本機清單，但試算表連線異常，可點擊卡片重新同步");
+        }
+      });
+
+      // 快速彈窗表單送出並寫入 Google 試算表
+      quickRideForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("qRideName").value.trim();
+        const handleVal = document.getElementById("qRideHandle").value.trim();
+        const dateVal = qRideDate.value;
+
+        if (!nameVal || !handleVal || !dateVal) {
+          showToast("⚠️ 請填寫稱呼、聯絡帳號與預計日期");
+          return;
+        }
+
+        const originalQText = qRideSubmitBtn.textContent;
+        qRideSubmitBtn.disabled = true;
+        qRideSubmitBtn.textContent = "⏳ 寫入 Google 試算表中...";
+
+        const newRecord = {
+          ticketId: generateTicketId(),
+          name: nameVal,
+          channel: document.getElementById("qRideChannel").value,
+          handle: handleVal,
+          activity: "🚴 公路車約騎",
+          route: qRideRoute.value,
+          level: "純新手入門（休閒賞景 18-22 km/h）",
+          date: dateVal,
+          timeSlot: "🌇 夕陽黃金時段（16:00 - 18:30）",
+          note: document.getElementById("qRideNote").value.trim(),
+          synced: false
+        };
+
+        const isSynced = await sendRecordToGoogleSheets(newRecord);
+        newRecord.synced = isSynced;
+
+        const records = loadRideRecords();
+        records.unshift(newRecord);
+        saveRideRecords(records);
+        renderRideRecords();
+
+        qRideSubmitBtn.disabled = false;
+        qRideSubmitBtn.textContent = originalQText;
+        closeRideModal();
+        quickRideForm.reset();
+        qRideDate.value = defaultDateStr;
+
+        const sectionEl = document.getElementById("group-ride");
+        if (sectionEl) sectionEl.scrollIntoView({ behavior: "smooth" });
+
+        if (isSynced) {
+          showToast(`☁️ 約騎預約成功（${newRecord.ticketId}）！已寫入 Google 試算表`);
+        } else {
+          showToast("⚠️ 已儲存於本機清單，可於下方卡片重新同步至試算表");
+        }
+      });
+
+      if (rideResetFormBtn) {
+        rideResetFormBtn.addEventListener("click", () => {
+          rideContactForm.reset();
+          if (rideDateInput) rideDateInput.value = defaultDateStr;
+          document.querySelectorAll("#rideActivityChips .activity-chip").forEach((c, i) => {
+            c.classList.toggle("active", i === 0);
+            if (i === 0) rideActivityInput.value = c.dataset.val;
+          });
+          showToast("🧹 已清除表單內容");
+        });
+      }
+
+      if (clearAllRideRecordsBtn) {
+        clearAllRideRecordsBtn.addEventListener("click", () => {
+          saveRideRecords([]);
+          renderRideRecords();
+          showToast("🗑️ 已清空本機約騎報名紀錄");
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeLightbox();
+          closeRideModal();
+        }
+      });
+
+      renderRideRecords();
+    })();
+  </script>
+</body>
+</html>
